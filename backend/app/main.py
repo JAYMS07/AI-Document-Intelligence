@@ -1,5 +1,5 @@
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(
@@ -8,7 +8,7 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# Allow the frontend development server to communicate with FastAPI.
+# Allow frontend to communicate with backend
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -20,37 +20,44 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-
 # Temporary workspace data.
-# We will move this information into PostgreSQL later.
+# Later, we will fetch this from PostgreSQL.
 WORKSPACES = [
     {
         "id": 1,
+        "key": "HR",
         "name": "HR Workspace",
         "category": "Human Resources",
-        "description": "Employee policies and HR guidelines",
-        "icon": "♙"
+        "description": "Employee policies, recruitment documents, leave policies, and HR guidelines.",
+        "icon": "♙",
+        "icon_class": "hr-icon"
     },
     {
         "id": 2,
+        "key": "Technical Documentation",
         "name": "Technical Documentation",
         "category": "Engineering",
-        "description": "Technical manuals and API documentation",
-        "icon": "⌘"
+        "description": "Technical manuals, API documentation, architecture, and development guides.",
+        "icon": "⌘",
+        "icon_class": "tech-icon"
     },
     {
         "id": 3,
+        "key": "Finance",
         "name": "Finance Workspace",
         "category": "Finance",
-        "description": "Financial reports and budgets",
-        "icon": "₹"
+        "description": "Financial reports, budgets, invoices, and company expense documents.",
+        "icon": "₹",
+        "icon_class": "finance-icon"
     },
     {
         "id": 4,
+        "key": "General Company",
         "name": "General Company",
         "category": "All Departments",
-        "description": "Shared organizational knowledge",
-        "icon": "▤"
+        "description": "Company announcements, general guidelines, reports, and shared organizational knowledge.",
+        "icon": "▤",
+        "icon_class": "general-icon"
     }
 ]
 
@@ -85,6 +92,7 @@ def get_workspace(workspace_id: int):
         if workspace["id"] == workspace_id:
             return workspace
 
-    return {
-        "error": "Workspace not found"
-    }
+    raise HTTPException(
+        status_code=404,
+        detail="Workspace not found"
+    )
