@@ -1,0 +1,36 @@
+{
+    "4": [
+        {
+            "id": "e3eec98af8654e88b96ad1143300d1a3",
+            "original_filename": "Jayresume fullstackdeveloper.pdf",
+            "stored_filename": "a1aca07248f54c39a6cbc8d84b1ee478.pdf",
+            "file_type": ".pdf",
+            "file_size_bytes": 637280,
+            "extracted_characters": 5042,
+            "uploaded_at": "2026-12-01T10:39:46.125081+00:00"
+        }
+    ],
+    "1": [
+        {
+            "id": "3b8ca1b5aaca4ca494222747929e473f",
+            "original_filename": "Aptitude_Preparation_Guide26.pdf",
+            "stored_filename": "0734ba78ff5a40eb99aef59cddb5eea3.pdf",
+            "file_type": ".pdf",
+            "file_size_bytes": 10951,
+            "extracted_characters": 6360,
+            "uploaded_at": "2026-12-02T05:44:24.664587+00:00"
+        }
+    ],
+    "3": [
+        {
+            "id": "c86315bb268e4c2582c06eb95a679eff",
+            "original_filename": "Jay-SQL.pdf",
+            "stored_filename": "c86315bb268e4c2582c06eb95a679eff.pdf",
+            "text_filename": "c86315bb268e4c2582c06eb95a679eff.txt",
+            "file_type": ".pdf",
+            "file_size_bytes": 699066,
+            "extracted_characters": 4117,
+            "uploaded_at": "2026-12-02T06:07:03.050987+00:00"
+        }
+    ]
+}

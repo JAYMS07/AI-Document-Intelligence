@@ -1,0 +1,69 @@
+
+--- Page 1 ---
+JAY SAWWALAKHE 
+Graduate Software Engineer | SQL| Database & Application Support 
+jaysawwalakhe84120@gmail.com  |  +91-9309327623  |  Amravati, Maharashtra  |  GitHub  |  LinkedIn  |  Portfolio 
+PROFESSIONAL SUMMARY 
+B.E. Electronics & Telecommunication Engineering graduate (2026) with a strong foundation in SQL, DBMS, Object-Oriented Programming, Data 
+Structures, Operating Systems, and software development. Hands-on experience building and debugging web applications, developing REST APIs, 
+working with databases, testing applications, and deploying projects to production. Familiar with Git-based development, troubleshooting, API 
+testing, and SDLC practices. Seeking an entry-level Programmer/Analyst or Graduate Engineer role in application support, database operations, and 
+software engineering. 
+TECHNICAL SKILLS 
+CS Fundamentals: Data Structures & Algorithms (DSA), Object-Oriented Programming (OOP), DBMS, Operating Systems, Problem Solving 
+Programming Languages: JavaScript (ES6+), C++, C, Python  
+Development: React.js, Node.js, Express.js, REST APIs, MVC Architecture, Component-Based Architecture, Asynchronous Programming 
+Databases: SQL, MySQL, MongoDB, DBMS, Query Optimisation, Indexing, MySQL (fundamentals 
+Practices & Tools: Git, GitHub, Postman, VS Code. 
+PROJECTS 
+MindWolf — Full-Stack Blogging Platform 
+Aug – Oct 2025 
+React.js, Node.js, Express.js, MongoDB, JWT | Vercel & Render 
+● 
+Built MindWolf, a modular full-stack MERN application, structuring the codebase around MVC architecture to keep routes, controllers, and data 
+models cleanly separated and independently testable. 
+● 
+Implemented complete CRUD functionality along with JWT-based, role-based access control, handling both the authentication logic and the 
+permission checks that govern what each user role can access. 
+● 
+Diagnosed a database performance bottleneck, traced it to inefficient queries, and resolved it through MongoDB indexing and refined 
+Mongoose schema design, reducing average response time by 30%. 
+● 
+Tested and deployed the application across separate frontend and backend environments, managing environment-based configuration to 
+ensure consistent behavior between development and production. 
+AI-Powered Chatbot 
+Mar 2025 
+JavaScript (ES6+), OpenAI GPT API, Google Search API 
+● 
+Engineered the core logic of a real-time AI chatbot, integrating the OpenAI GPT and Google Search APIs through structured async/await calls. 
+● 
+Added dedicated error boundaries and fallback handling, then tested across a range of interaction scenarios to achieve zero unhandled API 
+failures. 
+● 
+Profiled and optimized DOM update cycles, batching API calls to reduce unnecessary re-renders and measurably improve perceived 
+performance. 
+Personal Portfolio Website 
+Jan 2025 
+HTML5, CSS3, JavaScript 
+● 
+Built a responsive, modular personal website using semantic HTML5 and CSS Grid/Flexbox, structuring the codebase into clearly separated, 
+reusable sections. 
+● 
+Optimized the site for strong Core Web Vitals scores across devices, adding lazy loading and client-side validation to improve both performance 
+and usability. 
+EXPERIENCE 
+Open-Source Contributor — GirlScript Summer of Code (GSSoC) 
+Oct 2025 – Nov 2025 | Remote 
+● 
+Debugged and resolved reported issues across more than three open-source repositories during GirlScript Summer of Code, with every pull 
+request reviewed and merged by project maintainers. 
+● 
+Refactored existing UI components for improved responsiveness and built new feature modules in response to maintainer feedback. 
+● 
+Practiced disciplined version control and code review, collaborating with more than twenty contributors through structured Git workflows 
+including branching, pull request review, and rebasing. 
+EDUCATION 
+B.E. — Electronics and Telecommunication Engineering, Prof. Ram Meghe College of Engineering & Management (PRMCEAM), Amravati, India  |  
+Nov 2022 – May 2026  |  CGPA: 7.3/10 
+Relevant Coursework: Data Structures & Algorithms, Object-Oriented Programming, Database Management Systems, Operating Systems, 
+Computer Networks Basics 
