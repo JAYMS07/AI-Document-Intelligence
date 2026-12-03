@@ -31,6 +31,34 @@
             "extracted_characters": 1816,
             "total_chunks": 5,
             "uploaded_at": "2026-12-02T06:20:52.641105+00:00"
+        },
+        {
+            "id": "902029975be24dd3b40a80eded235343",
+            "original_filename": "jay-cv.pdf",
+            "stored_filename": "902029975be24dd3b40a80eded235343.pdf",
+            "text_filename": "902029975be24dd3b40a80eded235343.txt",
+            "chunk_filename": "902029975be24dd3b40a80eded235343.json",
+            "file_type": ".pdf",
+            "file_size_bytes": 612654,
+            "extracted_characters": 2380,
+            "total_chunks": 6,
+            "indexed_chunks": 6,
+            "vector_indexed": true,
+            "uploaded_at": "2026-12-03T08:37:24.525107+00:00"
+        },
+        {
+            "id": "f9c1c01a9a044a02aa1b835d5d89f0ed",
+            "original_filename": "Jay_Interview_Preparation_Guide.pdf",
+            "stored_filename": "f9c1c01a9a044a02aa1b835d5d89f0ed.pdf",
+            "text_filename": "f9c1c01a9a044a02aa1b835d5d89f0ed.txt",
+            "chunk_filename": "f9c1c01a9a044a02aa1b835d5d89f0ed.json",
+            "file_type": ".pdf",
+            "file_size_bytes": 21763,
+            "extracted_characters": 20478,
+            "total_chunks": 51,
+            "indexed_chunks": 51,
+            "vector_indexed": true,
+            "uploaded_at": "2026-12-03T08:42:15.562804+00:00"
         }
     ],
     "3": [

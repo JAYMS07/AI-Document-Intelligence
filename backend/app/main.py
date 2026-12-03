@@ -170,6 +170,14 @@ def save_document_metadata(metadata):
         ) from error
 
 
+def delete_document_vectors(workspace_id, document_id):
+    """Remove any partially indexed vectors for a document."""
+    from app.services.vector_store import vector_store
+
+    collection = vector_store.get_or_create_collection(workspace_id)
+    collection.delete(where={"document_id": document_id})
+
+
 # ==========================================
 # 7. DOCUMENT TEXT EXTRACTION
 # ==========================================
@@ -564,7 +572,28 @@ def upload_document(
                 ensure_ascii=False
             )
 
+        # Generate embeddings and automatically index chunks in ChromaDB.
+        # Import here so the embedding model loads only when a document is uploaded.
+        from app.services.document_indexer import document_indexer
+
+        indexed_chunks = document_indexer.index_document(
+            workspace_id=workspace_id,
+            document_id=document_id,
+            chunk_filename=chunk_filename
+        )
+
+        if indexed_chunks != len(chunks):
+            raise RuntimeError(
+                f"Expected to index {len(chunks)} chunks, "
+                f"but indexed {indexed_chunks}."
+            )
+
     except HTTPException:
+
+        try:
+            delete_document_vectors(workspace_id, document_id)
+        except Exception:
+            pass
 
         file_path.unlink(missing_ok=True)
         text_path.unlink(missing_ok=True)
@@ -574,13 +603,18 @@ def upload_document(
 
     except Exception as error:
 
+        try:
+            delete_document_vectors(workspace_id, document_id)
+        except Exception:
+            pass
+
         file_path.unlink(missing_ok=True)
         text_path.unlink(missing_ok=True)
         chunk_path.unlink(missing_ok=True)
 
         raise HTTPException(
             status_code=422,
-            detail=f"Unable to process document: {error}"
+            detail=f"Unable to process and index document: {error}"
         ) from error
 
     # Create document metadata
@@ -595,6 +629,8 @@ def upload_document(
         "file_size_bytes": len(file_content),
         "extracted_characters": len(extracted_text),
         "total_chunks": len(chunks),
+        "indexed_chunks": indexed_chunks,
+        "vector_indexed": True,
         "uploaded_at": datetime.now(timezone.utc).isoformat()
     }
 
@@ -617,6 +653,11 @@ def upload_document(
 
     except Exception:
 
+        try:
+            delete_document_vectors(workspace_id, document_id)
+        except Exception:
+            pass
+
         file_path.unlink(missing_ok=True)
         text_path.unlink(missing_ok=True)
         chunk_path.unlink(missing_ok=True)
@@ -626,7 +667,7 @@ def upload_document(
     # Return successful response
 
     return {
-        "message": "Document uploaded, extracted and chunked successfully.",
+        "message": "Document uploaded, extracted, chunked and indexed successfully.",
         "workspace": workspace["name"],
         "document": document_info
     }
