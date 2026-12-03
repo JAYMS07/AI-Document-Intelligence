@@ -1,3 +1,4 @@
+
 from fastapi import FastAPI, HTTPException, File, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -8,6 +9,7 @@ from datetime import datetime, timezone
 
 import fitz
 from docx import Document as WordDocument
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 
 # ==========================================
@@ -18,6 +20,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 UPLOAD_DIR = BASE_DIR / "uploads"
 TEXT_DIR = BASE_DIR / "extracted_text"
+CHUNK_DIR = BASE_DIR / "chunks"
 METADATA_FILE = BASE_DIR / "documents.json"
 
 ALLOWED_EXTENSIONS = {".pdf", ".docx", ".txt"}
@@ -25,10 +28,38 @@ MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
 
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 TEXT_DIR.mkdir(parents=True, exist_ok=True)
+CHUNK_DIR.mkdir(parents=True, exist_ok=True)
 
 
 # ==========================================
-# 2. FASTAPI APPLICATION
+# 2. DOCUMENT CHUNKING CONFIGURATION
+# ==========================================
+
+CHUNK_SIZE = 500
+CHUNK_OVERLAP = 100
+
+text_splitter = RecursiveCharacterTextSplitter(
+    chunk_size=CHUNK_SIZE,
+    chunk_overlap=CHUNK_OVERLAP,
+    length_function=len,
+    separators=["\n\n", "\n", " ", ""]
+)
+
+
+def create_document_chunks(extracted_text):
+    chunks = text_splitter.split_text(extracted_text)
+
+    return [
+        {
+            "chunk_index": index,
+            "content": chunk
+        }
+        for index, chunk in enumerate(chunks)
+    ]
+
+
+# ==========================================
+# 3. FASTAPI APPLICATION
 # ==========================================
 
 app = FastAPI(
@@ -39,7 +70,7 @@ app = FastAPI(
 
 
 # ==========================================
-# 3. CORS CONFIGURATION
+# 4. CORS CONFIGURATION
 # ==========================================
 
 app.add_middleware(
@@ -57,7 +88,7 @@ app.add_middleware(
 
 
 # ==========================================
-# 4. WORKSPACE DATA
+# 5. WORKSPACE DATA
 # ==========================================
 
 WORKSPACES = [
@@ -101,10 +132,11 @@ WORKSPACES = [
 
 
 # ==========================================
-# 5. DOCUMENT METADATA STORAGE
+# 6. DOCUMENT METADATA STORAGE
 # ==========================================
 
 def load_document_metadata():
+
     if not METADATA_FILE.exists():
         return {}
 
@@ -126,6 +158,7 @@ def load_document_metadata():
 
 
 def save_document_metadata(metadata):
+
     try:
         with METADATA_FILE.open("w", encoding="utf-8") as file:
             json.dump(metadata, file, indent=4)
@@ -138,38 +171,49 @@ def save_document_metadata(metadata):
 
 
 # ==========================================
-# 6. DOCUMENT TEXT EXTRACTION
+# 7. DOCUMENT TEXT EXTRACTION
 # ==========================================
 
 def extract_pdf_text(file_path):
+
     text = []
 
     with fitz.open(file_path) as pdf:
+
         for page_number, page in enumerate(pdf, start=1):
+
             page_text = page.get_text()
-            text.append(f"\n--- Page {page_number} ---\n{page_text}")
+
+            text.append(
+                f"\n--- Page {page_number} ---\n{page_text}"
+            )
 
     return "\n".join(text)
 
 
 def extract_docx_text(file_path):
+
     document = WordDocument(file_path)
     content = []
 
-    # Extract paragraphs
     for paragraph in document.paragraphs:
+
         if paragraph.text.strip():
             content.append(paragraph.text)
 
-    # Extract tables
     for table in document.tables:
+
         for row in table.rows:
-            content.append(" | ".join(cell.text for cell in row.cells))
+
+            content.append(
+                " | ".join(cell.text for cell in row.cells)
+            )
 
     return "\n".join(content)
 
 
 def extract_txt_text(file_path):
+
     return file_path.read_text(
         encoding="utf-8-sig",
         errors="replace"
@@ -177,11 +221,12 @@ def extract_txt_text(file_path):
 
 
 # ==========================================
-# 7. ROOT API
+# 8. ROOT API
 # ==========================================
 
 @app.get("/")
 def home():
+
     return {
         "message": "Welcome to KnowBase API",
         "status": "Running",
@@ -190,11 +235,12 @@ def home():
 
 
 # ==========================================
-# 8. HEALTH CHECK API
+# 9. HEALTH CHECK API
 # ==========================================
 
 @app.get("/api/health")
 def health_check():
+
     return {
         "status": "healthy",
         "application": "KnowBase API"
@@ -202,11 +248,12 @@ def health_check():
 
 
 # ==========================================
-# 9. GET ALL WORKSPACES
+# 10. GET ALL WORKSPACES
 # ==========================================
 
 @app.get("/api/workspaces")
 def get_workspaces():
+
     return {
         "total": len(WORKSPACES),
         "workspaces": WORKSPACES
@@ -214,17 +261,19 @@ def get_workspaces():
 
 
 # ==========================================
-# 10. GET SINGLE WORKSPACE
+# 11. GET SINGLE WORKSPACE
 # ==========================================
 
 @app.get("/api/workspaces/{workspace_id}")
 def get_workspace(workspace_id: int):
+
     workspace = next(
         (w for w in WORKSPACES if w["id"] == workspace_id),
         None
     )
 
     if workspace is None:
+
         raise HTTPException(
             status_code=404,
             detail="Workspace not found"
@@ -234,23 +283,26 @@ def get_workspace(workspace_id: int):
 
 
 # ==========================================
-# 11. GET WORKSPACE DOCUMENTS
+# 12. GET WORKSPACE DOCUMENTS
 # ==========================================
 
 @app.get("/api/workspaces/{workspace_id}/documents")
 def get_workspace_documents(workspace_id: int):
+
     workspace = next(
         (w for w in WORKSPACES if w["id"] == workspace_id),
         None
     )
 
     if workspace is None:
+
         raise HTTPException(
             status_code=404,
             detail="Workspace not found"
         )
 
     metadata = load_document_metadata()
+
     documents = metadata.get(str(workspace_id), [])
 
     return {
@@ -261,7 +313,78 @@ def get_workspace_documents(workspace_id: int):
 
 
 # ==========================================
-# 12. UPLOAD DOCUMENT API
+# 13. GET DOCUMENT CHUNKS
+# ==========================================
+
+@app.get(
+    "/api/workspaces/{workspace_id}/documents/{document_id}/chunks"
+)
+def get_document_chunks(workspace_id: int, document_id: str):
+
+    workspace = next(
+        (w for w in WORKSPACES if w["id"] == workspace_id),
+        None
+    )
+
+    if workspace is None:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Workspace not found"
+        )
+
+    metadata = load_document_metadata()
+
+    documents = metadata.get(str(workspace_id), [])
+
+    document = next(
+        (d for d in documents if d["id"] == document_id),
+        None
+    )
+
+    if document is None:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Document not found"
+        )
+
+    chunk_path = (
+        CHUNK_DIR
+        / str(workspace_id)
+        / f"{document_id}.json"
+    )
+
+    if not chunk_path.exists():
+
+        raise HTTPException(
+            status_code=404,
+            detail="Chunks not found for this document."
+        )
+
+    try:
+
+        with chunk_path.open("r", encoding="utf-8") as file:
+            chunks = json.load(file)
+
+    except (OSError, json.JSONDecodeError) as error:
+
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to read document chunks."
+        ) from error
+
+    return {
+        "workspace": workspace["name"],
+        "document_id": document_id,
+        "document_name": document["original_filename"],
+        "total_chunks": len(chunks),
+        "chunks": chunks
+    }
+
+
+# ==========================================
+# 14. UPLOAD DOCUMENT API
 # ==========================================
 
 @app.post("/api/workspaces/{workspace_id}/documents/upload")
@@ -269,86 +392,135 @@ def upload_document(
     workspace_id: int,
     file: UploadFile = File(...)
 ):
+
     # Validate workspace
+
     workspace = next(
         (w for w in WORKSPACES if w["id"] == workspace_id),
         None
     )
 
     if workspace is None:
+
         raise HTTPException(
             status_code=404,
             detail="Workspace not found"
         )
 
     # Validate filename
+
     original_name = Path(file.filename or "").name
 
     if not original_name:
+
         raise HTTPException(
             status_code=400,
             detail="Invalid filename."
         )
 
     # Validate extension
+
     extension = Path(original_name).suffix.lower()
 
     if extension not in ALLOWED_EXTENSIONS:
+
         raise HTTPException(
             status_code=400,
             detail="Only PDF, DOCX and TXT files are supported."
         )
 
-    # Read file with size limit
+    # Read uploaded file
+
     file_content = file.file.read(MAX_FILE_SIZE + 1)
 
     if not file_content:
+
         raise HTTPException(
             status_code=400,
             detail="The uploaded file is empty."
         )
 
     if len(file_content) > MAX_FILE_SIZE:
+
         raise HTTPException(
             status_code=413,
             detail="Maximum file size is 10 MB."
         )
 
-    # Create workspace upload directory
-    workspace_dir = UPLOAD_DIR / str(workspace_id)
-    workspace_dir.mkdir(parents=True, exist_ok=True)
+    # Create upload directory
 
-    # Generate unique document ID and stored filename
+    workspace_dir = UPLOAD_DIR / str(workspace_id)
+
+    workspace_dir.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    # Generate document ID
+
     document_id = uuid.uuid4().hex
+
     stored_name = f"{document_id}{extension}"
+
     file_path = workspace_dir / stored_name
 
-    # Save original uploaded file
+    # Save original document
+
     try:
+
         file_path.write_bytes(file_content)
+
     except OSError as error:
+
         raise HTTPException(
             status_code=500,
             detail="Unable to save uploaded document."
         ) from error
 
-    # Prepare extracted-text file location
+    # Prepare extracted text directory
+
     workspace_text_dir = TEXT_DIR / str(workspace_id)
-    workspace_text_dir.mkdir(parents=True, exist_ok=True)
+
+    workspace_text_dir.mkdir(
+        parents=True,
+        exist_ok=True
+    )
 
     text_filename = f"{document_id}.txt"
+
     text_path = workspace_text_dir / text_filename
 
-    # Extract document text and save it
+    # Prepare chunk directory
+
+    workspace_chunk_dir = CHUNK_DIR / str(workspace_id)
+
+    workspace_chunk_dir.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    chunk_filename = f"{document_id}.json"
+
+    chunk_path = workspace_chunk_dir / chunk_filename
+
+    # Extract text and create chunks
+
     try:
+
         if extension == ".pdf":
+
             extracted_text = extract_pdf_text(file_path)
+
         elif extension == ".docx":
+
             extracted_text = extract_docx_text(file_path)
+
         else:
+
             extracted_text = extract_txt_text(file_path)
 
         if not extracted_text.strip():
+
             raise HTTPException(
                 status_code=422,
                 detail=(
@@ -357,35 +529,79 @@ def upload_document(
                 )
             )
 
-        text_path.write_text(extracted_text, encoding="utf-8")
+        # Save extracted text
+
+        text_path.write_text(
+            extracted_text,
+            encoding="utf-8"
+        )
+
+        # Divide extracted text into chunks
+
+        chunks = create_document_chunks(extracted_text)
+
+        if not chunks:
+
+            raise HTTPException(
+                status_code=422,
+                detail="Unable to create document chunks."
+            )
+
+        # Add document ID to each chunk
+
+        for chunk in chunks:
+
+            chunk["document_id"] = document_id
+
+        # Save chunks as JSON
+
+        with chunk_path.open("w", encoding="utf-8") as file:
+
+            json.dump(
+                chunks,
+                file,
+                indent=4,
+                ensure_ascii=False
+            )
 
     except HTTPException:
+
         file_path.unlink(missing_ok=True)
         text_path.unlink(missing_ok=True)
+        chunk_path.unlink(missing_ok=True)
+
         raise
 
     except Exception as error:
+
         file_path.unlink(missing_ok=True)
         text_path.unlink(missing_ok=True)
+        chunk_path.unlink(missing_ok=True)
+
         raise HTTPException(
             status_code=422,
-            detail=f"Unable to extract or save document text: {error}"
+            detail=f"Unable to process document: {error}"
         ) from error
 
     # Create document metadata
+
     document_info = {
         "id": document_id,
         "original_filename": original_name,
         "stored_filename": stored_name,
         "text_filename": text_filename,
+        "chunk_filename": chunk_filename,
         "file_type": extension,
         "file_size_bytes": len(file_content),
         "extracted_characters": len(extracted_text),
+        "total_chunks": len(chunks),
         "uploaded_at": datetime.now(timezone.utc).isoformat()
     }
 
     # Save metadata
+
     try:
+
         metadata = load_document_metadata()
 
         workspace_documents = metadata.get(
@@ -394,18 +610,23 @@ def upload_document(
         )
 
         workspace_documents.append(document_info)
+
         metadata[str(workspace_id)] = workspace_documents
 
         save_document_metadata(metadata)
 
     except Exception:
+
         file_path.unlink(missing_ok=True)
         text_path.unlink(missing_ok=True)
+        chunk_path.unlink(missing_ok=True)
+
         raise
 
     # Return successful response
+
     return {
-        "message": "Document uploaded and processed successfully.",
+        "message": "Document uploaded, extracted and chunked successfully.",
         "workspace": workspace["name"],
         "document": document_info
     }

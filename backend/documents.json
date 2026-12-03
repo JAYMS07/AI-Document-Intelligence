@@ -19,6 +19,18 @@
             "file_size_bytes": 10951,
             "extracted_characters": 6360,
             "uploaded_at": "2026-12-02T05:44:24.664587+00:00"
+        },
+        {
+            "id": "6446f5d9ed534894a973a4c8247fc8c8",
+            "original_filename": "cover-letterfor samniacomp.pdf",
+            "stored_filename": "6446f5d9ed534894a973a4c8247fc8c8.pdf",
+            "text_filename": "6446f5d9ed534894a973a4c8247fc8c8.txt",
+            "chunk_filename": "6446f5d9ed534894a973a4c8247fc8c8.json",
+            "file_type": ".pdf",
+            "file_size_bytes": 415974,
+            "extracted_characters": 1816,
+            "total_chunks": 5,
+            "uploaded_at": "2026-12-02T06:20:52.641105+00:00"
         }
     ],
     "3": [
