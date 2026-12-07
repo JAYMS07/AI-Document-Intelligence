@@ -1,7 +1,10 @@
 
 const API_BASE_URL = "http://127.0.0.1:8000/api";
 
-// Backend workspace IDs
+// ==========================================
+// 1. WORKSPACE CONFIGURATION
+// ==========================================
+
 const workspaceIds = {
     "HR": 1,
     "Technical Documentation": 2,
@@ -9,8 +12,41 @@ const workspaceIds = {
     "General Company": 4
 };
 
+const workspaceData = {
+    "HR": {
+        title: "HR Workspace",
+        description: "Manage HR documents and find company policies using AI.",
+        icon: "♙"
+    },
+    "Technical Documentation": {
+        title: "Technical Documentation",
+        description: "Explore technical manuals, API documentation and development guides.",
+        icon: "⌘"
+    },
+    "Finance": {
+        title: "Finance Workspace",
+        description: "Manage financial reports, budgets and company expenses.",
+        icon: "₹"
+    },
+    "General Company": {
+        title: "General Company",
+        description: "Explore shared company documents and organizational knowledge.",
+        icon: "▤"
+    }
+};
 
-// HTML elements
+const workspaceFiles = {
+    "HR": [],
+    "Technical Documentation": [],
+    "Finance": [],
+    "General Company": []
+};
+
+
+// ==========================================
+// 2. HTML ELEMENTS
+// ==========================================
+
 const workspaceSelect = document.getElementById("workspaceSelect");
 const workspaceTitle = document.getElementById("workspaceTitle");
 const workspaceDescription = document.getElementById("workspaceDescription");
@@ -29,44 +65,10 @@ const chatMessages = document.getElementById("chatMessages");
 const toast = document.getElementById("toast");
 
 
-// Workspace information
-const workspaceData = {
-    "HR": {
-        title: "HR Workspace",
-        description: "Manage HR documents and find company policies using AI.",
-        icon: "♙"
-    },
+// ==========================================
+// 3. CURRENT WORKSPACE
+// ==========================================
 
-    "Technical Documentation": {
-        title: "Technical Documentation",
-        description: "Explore technical manuals, API documentation and development guides.",
-        icon: "⌘"
-    },
-
-    "Finance": {
-        title: "Finance Workspace",
-        description: "Manage financial reports, budgets and company expenses.",
-        icon: "₹"
-    },
-
-    "General Company": {
-        title: "General Company",
-        description: "Explore shared company documents and organizational knowledge.",
-        icon: "▤"
-    }
-};
-
-
-// Documents loaded from the backend
-const workspaceFiles = {
-    "HR": [],
-    "Technical Documentation": [],
-    "Finance": [],
-    "General Company": []
-};
-
-
-// Current workspace from URL
 const params = new URLSearchParams(window.location.search);
 const requestedWorkspace = params.get("workspace");
 
@@ -79,11 +81,10 @@ workspaceSelect.value = currentWorkspace;
 
 
 // ==========================================
-// 1. SHOW NOTIFICATION
+// 4. NOTIFICATION
 // ==========================================
 
 function showToast(message) {
-
     toast.textContent = message;
     toast.classList.add("show");
 
@@ -94,11 +95,10 @@ function showToast(message) {
 
 
 // ==========================================
-// 2. FORMAT FILE SIZE
+// 5. FILE SIZE FORMAT
 // ==========================================
 
 function formatFileSize(bytes) {
-
     if (bytes < 1024) {
         return bytes + " B";
     }
@@ -112,7 +112,7 @@ function formatFileSize(bytes) {
 
 
 // ==========================================
-// 3. LOAD DOCUMENTS FROM BACKEND
+// 6. LOAD DOCUMENTS
 // ==========================================
 
 async function loadDocuments(workspaceKey = currentWorkspace) {
@@ -133,42 +133,26 @@ async function loadDocuments(workspaceKey = currentWorkspace) {
         const result = await response.json();
 
         if (!response.ok) {
-
             throw new Error(
                 result.detail || "Failed to load documents."
             );
         }
 
-        // Convert backend data into frontend format
         workspaceFiles[workspaceKey] = result.documents.map(doc => ({
-
             id: doc.id,
-
             name: doc.original_filename,
-
             size: formatFileSize(doc.file_size_bytes),
-
-            extension: doc.file_type
-                .replace(".", "")
-                .toUpperCase(),
-
+            extension: doc.file_type.replace(".", "").toUpperCase(),
             date: new Date(doc.uploaded_at).toLocaleDateString(),
-
             extractedCharacters: doc.extracted_characters,
-
             storedName: doc.stored_filename
-
         }));
 
-        // Render only if this workspace is currently selected
         if (currentWorkspace === workspaceKey) {
             renderDocuments();
         }
 
-        console.log(
-            `${workspaceKey} documents loaded:`,
-            result.documents
-        );
+        console.log("Documents loaded:", result.documents);
 
     } catch (error) {
 
@@ -182,7 +166,7 @@ async function loadDocuments(workspaceKey = currentWorkspace) {
 
 
 // ==========================================
-// 4. CHANGE WORKSPACE
+// 7. CHANGE WORKSPACE
 // ==========================================
 
 function changeWorkspace() {
@@ -196,23 +180,16 @@ function changeWorkspace() {
     }
 
     workspaceTitle.textContent = data.title;
-
     workspaceDescription.textContent = data.description;
-
     breadcrumbName.textContent = data.title;
-
     workspaceIcon.textContent = data.icon;
 
-
-    // Update browser URL
     const newURL = new URL(window.location.href);
 
     newURL.searchParams.set("workspace", currentWorkspace);
 
     window.history.replaceState({}, "", newURL);
 
-
-    // Reset chat
     chatMessages.replaceChildren();
 
     addMessage(
@@ -220,21 +197,16 @@ function changeWorkspace() {
         "ai"
     );
 
-
-    // Reset document search
     documentSearch.value = "";
 
-
-    // Load workspace documents from backend
     loadDocuments(currentWorkspace);
 }
-
 
 workspaceSelect.addEventListener("change", changeWorkspace);
 
 
 // ==========================================
-// 5. RENDER DOCUMENT LIBRARY
+// 8. RENDER DOCUMENT LIBRARY
 // ==========================================
 
 function renderDocuments() {
@@ -251,19 +223,13 @@ function renderDocuments() {
 
     documentList.replaceChildren();
 
-
-    // Empty state
     if (filteredFiles.length === 0) {
 
         const emptyState = document.createElement("div");
-
         emptyState.className = "empty-state";
 
-
         const icon = document.createElement("div");
-
         icon.textContent = "▤";
-
 
         const heading = document.createElement("h3");
 
@@ -271,13 +237,11 @@ function renderDocuments() {
             ? "No documents yet"
             : "No matching documents";
 
-
         const description = document.createElement("p");
 
         description.textContent = files.length === 0
             ? "Upload documents to start building your knowledge base."
             : "Try another document name.";
-
 
         emptyState.append(icon, heading, description);
 
@@ -286,55 +250,106 @@ function renderDocuments() {
         return;
     }
 
-
-    // Display documents
     filteredFiles.forEach(file => {
 
         const item = document.createElement("div");
-
         item.className = "document-item";
 
-
         const icon = document.createElement("div");
-
         icon.className = "file-icon";
-
         icon.textContent = file.extension;
 
-
         const details = document.createElement("div");
-
         details.className = "file-details";
 
-
         const name = document.createElement("h4");
-
         name.textContent = file.name;
-
 
         const info = document.createElement("p");
 
         info.textContent =
             `${file.size} · ${file.date} · ${file.extractedCharacters} characters extracted`;
 
-
         details.append(name, info);
 
-        item.append(icon, details);
+        // Delete button
+        const deleteButton = document.createElement("button");
+
+        deleteButton.type = "button";
+        deleteButton.textContent = "Delete";
+        deleteButton.className = "delete-document-btn";
+
+        deleteButton.style.backgroundColor = "#dc3545";
+        deleteButton.style.color = "#ffffff";
+        deleteButton.style.border = "none";
+        deleteButton.style.padding = "8px 14px";
+        deleteButton.style.borderRadius = "6px";
+        deleteButton.style.cursor = "pointer";
+        deleteButton.style.marginLeft = "auto";
+
+        deleteButton.addEventListener("click", () => {
+            deleteDocument(file);
+        });
+
+        item.append(icon, details, deleteButton);
 
         documentList.appendChild(item);
-
     });
 }
 
 
 // ==========================================
-// 6. UPLOAD DOCUMENTS TO FASTAPI
+// 9. DELETE DOCUMENT
+// ==========================================
+
+async function deleteDocument(file) {
+
+    const confirmed = window.confirm(
+        `Are you sure you want to delete "${file.name}"?\n\nThis action cannot be undone.`
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    const workspaceId = workspaceIds[currentWorkspace];
+
+    try {
+
+        const response = await fetch(
+            `${API_BASE_URL}/workspaces/${workspaceId}/documents/${encodeURIComponent(file.id)}`,
+            {
+                method: "DELETE"
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.detail || "Unable to delete document."
+            );
+        }
+
+        showToast("Document deleted successfully!");
+
+        await loadDocuments(currentWorkspace);
+
+    } catch (error) {
+
+        console.error("Document deletion error:", error);
+
+        showToast(error.message);
+    }
+}
+
+
+// ==========================================
+// 10. UPLOAD DOCUMENTS
 // ==========================================
 
 async function uploadDocuments(selectedFiles) {
 
-    // Capture the workspace where upload started
     const uploadWorkspace = currentWorkspace;
 
     const workspaceId = workspaceIds[uploadWorkspace];
@@ -345,68 +360,45 @@ async function uploadDocuments(selectedFiles) {
 
     try {
 
-        // Refresh document list before checking duplicates
         await loadDocuments(uploadWorkspace);
-
 
         for (const file of selectedFiles) {
 
             const extension = file.name.split(".").pop().toLowerCase();
 
-
-            // Validate extension
             if (!["pdf", "docx", "txt"].includes(extension)) {
-
                 showToast("Unsupported file: " + file.name);
-
                 continue;
             }
 
-
-            // Validate empty file
             if (file.size === 0) {
-
                 showToast(file.name + " is empty.");
-
                 continue;
             }
 
-
-            // Validate file size
             if (file.size > 10 * 1024 * 1024) {
-
                 showToast(file.name + " exceeds the 10 MB limit.");
-
                 continue;
             }
 
-
-            // Check duplicate filename in backend-loaded list
             const alreadyExists = workspaceFiles[uploadWorkspace]
                 .some(existing =>
                     existing.name.toLowerCase() === file.name.toLowerCase()
                 );
 
             if (alreadyExists) {
-
                 showToast(file.name + " is already listed.");
-
                 continue;
             }
 
-
-            // Prepare multipart request
             const formData = new FormData();
 
             formData.append("file", file);
-
 
             try {
 
                 showToast("Uploading " + file.name + "...");
 
-
-                // Send file to FastAPI
                 const response = await fetch(
                     `${API_BASE_URL}/workspaces/${workspaceId}/documents/upload`,
                     {
@@ -415,61 +407,42 @@ async function uploadDocuments(selectedFiles) {
                     }
                 );
 
-
                 const result = await response.json();
 
-
                 if (!response.ok) {
-
                     throw new Error(
                         result.detail || "Document upload failed."
                     );
                 }
 
-
-                console.log("Upload successful:", result);
-
-
-                // Reload documents from backend
                 await loadDocuments(uploadWorkspace);
 
-
                 successfulUploads++;
-
 
             } catch (error) {
 
                 console.error("Upload error:", error);
 
-                showToast(
-                    file.name + ": " + error.message
-                );
-
+                showToast(file.name + ": " + error.message);
             }
-
         }
 
-
         if (successfulUploads > 0) {
-
             showToast(
                 successfulUploads + " document(s) uploaded successfully!"
             );
-
         }
 
     } finally {
 
         documentUpload.disabled = false;
-
         documentUpload.value = "";
-
     }
 }
 
 
 // ==========================================
-// 7. FILE INPUT EVENT
+// 11. FILE INPUT EVENT
 // ==========================================
 
 documentUpload.addEventListener("change", function () {
@@ -481,19 +454,18 @@ documentUpload.addEventListener("change", function () {
     }
 
     uploadDocuments(selectedFiles);
-
 });
 
 
 // ==========================================
-// 8. DOCUMENT SEARCH
+// 12. DOCUMENT SEARCH
 // ==========================================
 
 documentSearch.addEventListener("input", renderDocuments);
 
 
 // ==========================================
-// 9. ADD CHAT MESSAGES
+// 13. ADD CHAT MESSAGE
 // ==========================================
 
 function addMessage(message, type) {
@@ -504,11 +476,8 @@ function addMessage(message, type) {
         ? "user-message"
         : "ai-message";
 
-
     const content = document.createElement("div");
-
     content.className = "message-content";
-
 
     const heading = document.createElement("strong");
 
@@ -516,27 +485,20 @@ function addMessage(message, type) {
         ? "You"
         : "KnowBase AI";
 
-
     const paragraph = document.createElement("p");
-
     paragraph.textContent = message;
 
-
     content.append(heading, paragraph);
-
 
     if (type === "ai") {
 
         const avatar = document.createElement("div");
 
         avatar.className = "message-avatar";
-
         avatar.textContent = "✦";
 
         wrapper.appendChild(avatar);
-
     }
-
 
     wrapper.appendChild(content);
 
@@ -544,14 +506,342 @@ function addMessage(message, type) {
 
     chatMessages.scrollTop = chatMessages.scrollHeight;
 
+    return wrapper;
 }
 
 
 // ==========================================
-// 10. DEMO CHAT
+// 14. SAFE MARKDOWN INLINE FORMATTING
 // ==========================================
 
-chatForm.addEventListener("submit", function (event) {
+function appendInlineMarkdown(container, text) {
+
+    // Supports bold, italic and inline code.
+    // Uses text nodes instead of unsafe innerHTML.
+
+    const pattern = /(\*\*.*?\*\*|__.*?__|\*[^*\n]+\*|`[^`]+`)/g;
+
+    let lastIndex = 0;
+    let match;
+
+    while ((match = pattern.exec(text)) !== null) {
+
+        if (match.index > lastIndex) {
+            container.appendChild(
+                document.createTextNode(
+                    text.slice(lastIndex, match.index)
+                )
+            );
+        }
+
+        const token = match[0];
+
+        if (token.startsWith("**") || token.startsWith("__")) {
+
+            const bold = document.createElement("strong");
+
+            bold.textContent = token.slice(2, -2);
+
+            container.appendChild(bold);
+
+        } else if (token.startsWith("`")) {
+
+            const code = document.createElement("code");
+
+            code.textContent = token.slice(1, -1);
+
+            container.appendChild(code);
+
+        } else {
+
+            const italic = document.createElement("em");
+
+            italic.textContent = token.slice(1, -1);
+
+            container.appendChild(italic);
+        }
+
+        lastIndex = pattern.lastIndex;
+    }
+
+    if (lastIndex < text.length) {
+        container.appendChild(
+            document.createTextNode(text.slice(lastIndex))
+        );
+    }
+}
+
+
+// ==========================================
+// 15. RENDER AI ANSWER MARKDOWN
+// ==========================================
+
+function renderMarkdown(container, markdown) {
+
+    const lines = String(markdown || "").split("\n");
+
+    let currentList = null;
+    let currentListType = null;
+
+    function closeList() {
+        currentList = null;
+        currentListType = null;
+    }
+
+    lines.forEach(rawLine => {
+
+        const line = rawLine.trim();
+
+        if (!line) {
+            closeList();
+            return;
+        }
+
+        // Headings
+        const headingMatch = line.match(/^#{1,3}\s+(.+)$/);
+
+        if (headingMatch) {
+
+            closeList();
+
+            const heading = document.createElement(
+                line.startsWith("### ") ? "h4" :
+                line.startsWith("## ") ? "h3" : "h3"
+            );
+
+            appendInlineMarkdown(heading, headingMatch[1]);
+
+            container.appendChild(heading);
+
+            return;
+        }
+
+        // Bullet lists
+        const bulletMatch = line.match(/^[-*•]\s+(.+)$/);
+
+        // Numbered lists
+        const numberMatch = line.match(/^\d+[.)]\s+(.+)$/);
+
+        if (bulletMatch || numberMatch) {
+
+            const listType = bulletMatch ? "ul" : "ol";
+
+            if (!currentList || currentListType !== listType) {
+
+                closeList();
+
+                currentList = document.createElement(listType);
+
+                currentListType = listType;
+
+                container.appendChild(currentList);
+            }
+
+            const item = document.createElement("li");
+
+            appendInlineMarkdown(
+                item,
+                bulletMatch ? bulletMatch[1] : numberMatch[1]
+            );
+
+            currentList.appendChild(item);
+
+            return;
+        }
+
+        closeList();
+
+        const paragraph = document.createElement("p");
+
+        appendInlineMarkdown(paragraph, line);
+
+        container.appendChild(paragraph);
+    });
+}
+
+
+// ==========================================
+// 16. DISPLAY AI ANSWER AND SOURCES
+// ==========================================
+
+function addChatAnswer(answer, sources) {
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "ai-message";
+
+    const avatar = document.createElement("div");
+    avatar.className = "message-avatar";
+    avatar.textContent = "✦";
+
+    const content = document.createElement("div");
+    content.className = "message-content";
+
+    const heading = document.createElement("strong");
+    heading.textContent = "KnowBase AI";
+
+    content.appendChild(heading);
+
+    const answerContainer = document.createElement("div");
+    answerContainer.className = "ai-answer";
+
+    renderMarkdown(answerContainer, answer);
+
+    content.appendChild(answerContainer);
+
+    // Group duplicate document sources
+    const uniqueSources = new Map();
+
+    sources.forEach(source => {
+
+        const name = source.document_name || "Unknown document";
+
+        if (!uniqueSources.has(name)) {
+            uniqueSources.set(name, {
+                name: name,
+                chunks: new Set()
+            });
+        }
+
+        if (source.chunk_index !== undefined) {
+            uniqueSources.get(name).chunks.add(source.chunk_index);
+        }
+    });
+
+    if (uniqueSources.size > 0) {
+
+        const sourceHeading = document.createElement("strong");
+
+        sourceHeading.textContent = "Sources";
+
+        sourceHeading.style.display = "block";
+        sourceHeading.style.marginTop = "12px";
+
+        const sourceList = document.createElement("ul");
+        sourceList.className = "chat-sources";
+
+        uniqueSources.forEach(source => {
+
+            const item = document.createElement("li");
+
+            const chunkNumbers = Array.from(source.chunks)
+                .sort((a, b) => a - b);
+
+            item.textContent = chunkNumbers.length > 0
+                ? `${source.name} (Chunks: ${chunkNumbers.join(", ")})`
+                : source.name;
+
+            sourceList.appendChild(item);
+        });
+
+        content.append(sourceHeading, sourceList);
+
+    } else {
+
+        const sourceNote = document.createElement("small");
+
+        sourceNote.textContent = "No document sources were returned.";
+
+        content.appendChild(sourceNote);
+    }
+
+    wrapper.append(avatar, content);
+
+    chatMessages.appendChild(wrapper);
+
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+
+// ==========================================
+// 17. SEND QUESTION TO GEMINI BACKEND
+// ==========================================
+
+async function sendChatQuestion(question) {
+
+    const workspaceId = workspaceIds[currentWorkspace];
+
+    if (!workspaceId) {
+        showToast("Invalid workspace selected.");
+        return;
+    }
+
+    const submitButton = chatForm.querySelector(
+        'button[type="submit"]'
+    );
+
+    if (submitButton) {
+        submitButton.disabled = true;
+    }
+
+    chatInput.disabled = true;
+
+    const loadingMessage = addMessage(
+        "Searching your workspace documents...",
+        "ai"
+    );
+
+    try {
+
+        const response = await fetch(
+            `${API_BASE_URL}/workspaces/${workspaceId}/chat`,
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    question: question,
+                    top_k: 3
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.detail || "Unable to get an answer."
+            );
+        }
+
+        loadingMessage.remove();
+
+        addChatAnswer(
+            result.answer,
+            result.sources || []
+        );
+
+    } catch (error) {
+
+        console.error("Chat request error:", error);
+
+        loadingMessage.remove();
+
+        addMessage(
+            "Sorry, I couldn't process your question. " + error.message,
+            "ai"
+        );
+
+    } finally {
+
+        chatInput.disabled = false;
+
+        if (submitButton) {
+            submitButton.disabled = false;
+        }
+
+        chatInput.focus();
+    }
+}
+
+
+// ==========================================
+// 18. CHAT FORM SUBMISSION
+// ==========================================
+
+chatForm.addEventListener("submit", async function (event) {
 
     event.preventDefault();
 
@@ -561,26 +851,16 @@ chatForm.addEventListener("submit", function (event) {
         return;
     }
 
-
     addMessage(question, "user");
-
-
-    addMessage(
-        "The AI document search system is still under development. " +
-        "Your documents are being uploaded and processed. " +
-        "RAG integration will enable answers from the " +
-        currentWorkspace + " workspace.",
-        "ai"
-    );
-
 
     chatInput.value = "";
 
+    await sendChatQuestion(question);
 });
 
 
 // ==========================================
-// 11. SUGGESTED QUESTIONS
+// 19. SUGGESTED QUESTIONS
 // ==========================================
 
 document.querySelectorAll(".suggestion").forEach(button => {
@@ -590,14 +870,12 @@ document.querySelectorAll(".suggestion").forEach(button => {
         chatInput.value = button.textContent;
 
         chatInput.focus();
-
     });
-
 });
 
 
 // ==========================================
-// 12. INITIAL PAGE SETUP
+// 20. INITIAL PAGE SETUP
 // ==========================================
 
 changeWorkspace();
