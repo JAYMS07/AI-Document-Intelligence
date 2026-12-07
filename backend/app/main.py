@@ -11,7 +11,7 @@ import fitz
 from docx import Document as WordDocument
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-
+from app.routes.chat import router as chat_router
 # ==========================================
 # 1. FILE STORAGE CONFIGURATION
 # ==========================================
@@ -68,6 +68,7 @@ app = FastAPI(
     version="1.0.0"
 )
 
+app.include_router(chat_router)
 
 # ==========================================
 # 4. CORS CONFIGURATION
@@ -671,3 +672,106 @@ def upload_document(
         "workspace": workspace["name"],
         "document": document_info
     }
+
+
+# ==========================================
+# 15. DELETE DOCUMENT API
+# ==========================================
+
+@app.delete(
+    "/api/workspaces/{workspace_id}/documents/{document_id}"
+)
+def delete_document(workspace_id: int, document_id: str):
+
+    # Validate workspace
+    workspace = next(
+        (w for w in WORKSPACES if w["id"] == workspace_id),
+        None
+    )
+
+    if workspace is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Workspace not found."
+        )
+
+    # Load document metadata
+    metadata = load_document_metadata()
+
+    workspace_documents = metadata.get(str(workspace_id), [])
+
+    # Find document
+    document = next(
+        (d for d in workspace_documents if d["id"] == document_id),
+        None
+    )
+
+    if document is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Document not found."
+        )
+
+    # Prepare file paths safely
+    stored_name = document.get("stored_filename", "")
+    text_name = document.get("text_filename", "")
+    chunk_name = document.get("chunk_filename", "")
+
+    filenames = [stored_name, text_name, chunk_name]
+
+    if any(
+        not name or Path(name).name != name
+        for name in filenames
+    ):
+        raise HTTPException(
+            status_code=500,
+            detail="Invalid document storage metadata."
+        )
+
+    upload_path = UPLOAD_DIR / str(workspace_id) / stored_name
+    text_path = TEXT_DIR / str(workspace_id) / text_name
+    chunk_path = CHUNK_DIR / str(workspace_id) / chunk_name
+
+    try:
+
+        # 1. Delete document vectors from ChromaDB
+        delete_document_vectors(workspace_id, document_id)
+
+        # 2. Remove document from metadata
+        updated_documents = [
+            item for item in workspace_documents
+            if item["id"] != document_id
+        ]
+
+        metadata[str(workspace_id)] = updated_documents
+
+        save_document_metadata(metadata)
+
+        # 3. Delete original uploaded file
+        upload_path.unlink(missing_ok=True)
+
+        # 4. Delete extracted text
+        text_path.unlink(missing_ok=True)
+
+        # 5. Delete chunk JSON file
+        chunk_path.unlink(missing_ok=True)
+
+        return {
+            "success": True,
+            "message": "Document deleted successfully.",
+            "workspace": workspace["name"],
+            "document_id": document_id,
+            "document_name": document["original_filename"]
+        }
+
+    except HTTPException:
+        raise
+
+    except Exception as error:
+
+        print("Document deletion error:", str(error))
+
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to delete document."
+        )
