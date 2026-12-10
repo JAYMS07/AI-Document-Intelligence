@@ -19,7 +19,20 @@
         <a href="index.html" class="nav-link">▦ Dashboard</a>
         <a href="index.html" class="nav-link active">▤ Workspaces</a>
         <a href="#" class="nav-link">▧ Documents</a>
-        <a href="#" class="nav-link">◷ Chat History</a>
+        <a href="#chatHistoryList" class="nav-link" id="chatHistoryLink">
+            ◷ Chat History
+        </a>
+
+        <!-- Chat History -->
+        <div class="chat-history-sidebar">
+            <button type="button" id="newChatButton">
+                + New Chat
+            </button>
+
+            <div id="chatHistoryList">
+                <p>No previous conversations</p>
+            </div>
+        </div>
 
         <div class="sidebar-bottom">
             <div class="user-avatar">U</div>
@@ -34,7 +47,8 @@
 
         <header class="topbar">
             <div class="breadcrumb">
-                <a href="index.html">Dashboard</a> / <span id="breadcrumbName">HR Workspace</span>
+                <a href="index.html">Dashboard</a> /
+                <span id="breadcrumbName">HR Workspace</span>
             </div>
             <span class="system-status">● System online</span>
         </header>
@@ -70,7 +84,7 @@
 
             <div class="stat-card">
                 <span>AI Conversations</span>
-                <h2>0</h2>
+                <h2 id="conversationCount">0</h2>
                 <small>Conversations started</small>
             </div>
 
@@ -146,8 +160,8 @@
                             <strong>KnowBase AI</strong>
                             <p>
                                 Hello! I'm your workspace assistant.
-                                Upload documents and you'll be able to ask
-                                questions about their contents.
+                                Upload documents and ask questions
+                                about their contents.
                             </p>
                         </div>
                     </div>
@@ -155,8 +169,12 @@
 
                 <div class="suggestion-area">
                     <p>Try asking:</p>
-                    <button class="suggestion">Summarize my documents</button>
-                    <button class="suggestion">Find important information</button>
+                    <button type="button" class="suggestion">
+                        Summarize my documents
+                    </button>
+                    <button type="button" class="suggestion">
+                        Find important information
+                    </button>
                 </div>
 
                 <form id="chatForm" class="chat-input-area">
@@ -170,7 +188,7 @@
                 </form>
 
                 <p class="chat-disclaimer">
-                    Demo interface. AI responses will be connected later.
+                    AI-powered answers based on your workspace documents.
                 </p>
 
             </div>

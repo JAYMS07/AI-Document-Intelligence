@@ -1,4 +1,3 @@
-
 const API_BASE_URL = "http://127.0.0.1:8000/api";
 
 // ==========================================
@@ -61,6 +60,12 @@ const documentSearch = document.getElementById("documentSearch");
 const chatForm = document.getElementById("chatForm");
 const chatInput = document.getElementById("chatInput");
 const chatMessages = document.getElementById("chatMessages");
+
+const chatHistoryList = document.getElementById("chatHistoryList");
+const newChatButton = document.getElementById("newChatButton");
+const conversationCount = document.getElementById("conversationCount");
+
+let currentConversationId = null;
 
 const toast = document.getElementById("toast");
 
@@ -190,6 +195,8 @@ function changeWorkspace() {
 
     window.history.replaceState({}, "", newURL);
 
+    currentConversationId = null;
+
     chatMessages.replaceChildren();
 
     addMessage(
@@ -200,6 +207,7 @@ function changeWorkspace() {
     documentSearch.value = "";
 
     loadDocuments(currentWorkspace);
+    loadChatHistory();
 }
 
 workspaceSelect.addEventListener("change", changeWorkspace);
@@ -516,9 +524,6 @@ function addMessage(message, type) {
 
 function appendInlineMarkdown(container, text) {
 
-    // Supports bold, italic and inline code.
-    // Uses text nodes instead of unsafe innerHTML.
-
     const pattern = /(\*\*.*?\*\*|__.*?__|\*[^*\n]+\*|`[^`]+`)/g;
 
     let lastIndex = 0;
@@ -539,25 +544,19 @@ function appendInlineMarkdown(container, text) {
         if (token.startsWith("**") || token.startsWith("__")) {
 
             const bold = document.createElement("strong");
-
             bold.textContent = token.slice(2, -2);
-
             container.appendChild(bold);
 
         } else if (token.startsWith("`")) {
 
             const code = document.createElement("code");
-
             code.textContent = token.slice(1, -1);
-
             container.appendChild(code);
 
         } else {
 
             const italic = document.createElement("em");
-
             italic.textContent = token.slice(1, -1);
-
             container.appendChild(italic);
         }
 
@@ -605,8 +604,7 @@ function renderMarkdown(container, markdown) {
             closeList();
 
             const heading = document.createElement(
-                line.startsWith("### ") ? "h4" :
-                line.startsWith("## ") ? "h3" : "h3"
+                line.startsWith("### ") ? "h4" : "h3"
             );
 
             appendInlineMarkdown(heading, headingMatch[1]);
@@ -691,7 +689,7 @@ function addChatAnswer(answer, sources) {
     // Group duplicate document sources
     const uniqueSources = new Map();
 
-    sources.forEach(source => {
+    (sources || []).forEach(source => {
 
         const name = source.document_name || "Unknown document";
 
@@ -753,7 +751,7 @@ function addChatAnswer(answer, sources) {
 
 
 // ==========================================
-// 17. SEND QUESTION TO GEMINI BACKEND
+// 17. SEND QUESTION TO BACKEND
 // ==========================================
 
 async function sendChatQuestion(question) {
@@ -793,7 +791,8 @@ async function sendChatQuestion(question) {
 
                 body: JSON.stringify({
                     question: question,
-                    top_k: 3
+                    top_k: 3,
+                    conversation_id: currentConversationId
                 })
             }
         );
@@ -808,10 +807,15 @@ async function sendChatQuestion(question) {
 
         loadingMessage.remove();
 
+        currentConversationId =
+            result.conversation_id || currentConversationId;
+
         addChatAnswer(
             result.answer,
             result.sources || []
         );
+
+        await loadChatHistory();
 
     } catch (error) {
 
@@ -835,6 +839,7 @@ async function sendChatQuestion(question) {
         chatInput.focus();
     }
 }
+
 
 
 // ==========================================
@@ -875,7 +880,306 @@ document.querySelectorAll(".suggestion").forEach(button => {
 
 
 // ==========================================
-// 20. INITIAL PAGE SETUP
+// 20. LOAD CHAT HISTORY
+// ==========================================
+
+async function loadChatHistory() {
+
+    if (!chatHistoryList) {
+        return;
+    }
+
+    const workspaceId = workspaceIds[currentWorkspace];
+
+    try {
+
+        const response = await fetch(
+            `${API_BASE_URL}/workspaces/${workspaceId}/conversations`
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.detail || "Unable to load chat history."
+            );
+        }
+
+        chatHistoryList.replaceChildren();
+
+        const conversations = result.conversations || [];
+
+        if (conversationCount) {
+            conversationCount.textContent = conversations.length;
+        }
+
+        if (conversations.length === 0) {
+
+            const empty = document.createElement("p");
+            empty.textContent = "No previous conversations";
+
+            chatHistoryList.appendChild(empty);
+
+            return;
+        }
+
+        conversations.forEach(conversation => {
+
+            const item = document.createElement("div");
+            item.className = "history-item";
+
+            const openButton = document.createElement("button");
+            openButton.type = "button";
+            openButton.textContent = conversation.title;
+            openButton.className = "history-open-btn";
+
+            openButton.addEventListener("click", () => {
+                openConversation(conversation.id);
+            });
+
+            const renameButton = document.createElement("button");
+            renameButton.type = "button";
+            renameButton.textContent = "Rename";
+
+            renameButton.addEventListener("click", () => {
+                renameChat(conversation);
+            });
+
+            const deleteButton = document.createElement("button");
+            deleteButton.type = "button";
+            deleteButton.textContent = "Delete";
+
+            deleteButton.addEventListener("click", () => {
+                deleteChat(conversation.id);
+            });
+
+            item.append(openButton, renameButton, deleteButton);
+
+            chatHistoryList.appendChild(item);
+        });
+
+    } catch (error) {
+
+        console.error("Chat history error:", error);
+
+        showToast(error.message);
+    }
+}
+
+
+// ==========================================
+// 21. OPEN PREVIOUS CONVERSATION
+// ==========================================
+
+async function openConversation(conversationId) {
+
+    const workspaceId = workspaceIds[currentWorkspace];
+
+    try {
+
+        const response = await fetch(
+            `${API_BASE_URL}/workspaces/${workspaceId}/conversations/${conversationId}`
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.detail || "Unable to open conversation."
+            );
+        }
+
+        if (!result.conversation) {
+            throw new Error("Conversation data was not returned.");
+        }
+
+        currentConversationId = conversationId;
+
+        chatMessages.replaceChildren();
+
+        const messages = result.conversation.messages || [];
+
+        if (messages.length === 0) {
+
+            addMessage(
+                "This conversation is empty. Ask a question to begin.",
+                "ai"
+            );
+
+        }
+
+        messages.forEach(message => {
+
+            if (message.role === "user") {
+
+                addMessage(message.content, "user");
+
+            } else if (
+                message.role === "assistant" ||
+                message.role === "ai"
+            ) {
+
+                addChatAnswer(
+                    message.content,
+                    message.sources || []
+                );
+
+            }
+
+        });
+
+        showToast("Conversation opened successfully.");
+
+    } catch (error) {
+
+        console.error("Open conversation error:", error);
+
+        showToast(error.message);
+    }
+}
+
+
+// ==========================================
+// 22. CREATE NEW CHAT
+// ==========================================
+
+function startNewChat() {
+
+    currentConversationId = null;
+
+    chatMessages.replaceChildren();
+
+    addMessage(
+        `Welcome to ${currentWorkspace}. Ask a question about your workspace documents.`,
+        "ai"
+    );
+
+    chatInput.value = "";
+
+    chatInput.focus();
+
+    showToast("New chat started.");
+}
+
+if (newChatButton) {
+    newChatButton.addEventListener("click", startNewChat);
+}
+
+
+// ==========================================
+// 23. RENAME CHAT
+// ==========================================
+
+async function renameChat(conversation) {
+
+    const newTitle = window.prompt(
+        "Enter a new conversation title:",
+        conversation.title
+    );
+
+    if (newTitle === null) {
+        return;
+    }
+
+    if (!newTitle.trim()) {
+
+        showToast("Title cannot be empty.");
+
+        return;
+    }
+
+    const workspaceId = workspaceIds[currentWorkspace];
+
+    try {
+
+        const response = await fetch(
+            `${API_BASE_URL}/workspaces/${workspaceId}/conversations/${conversation.id}`,
+            {
+                method: "PATCH",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    title: newTitle.trim()
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.detail || "Unable to rename conversation."
+            );
+        }
+
+        await loadChatHistory();
+
+        showToast("Conversation renamed successfully.");
+
+    } catch (error) {
+
+        console.error("Rename conversation error:", error);
+
+        showToast(error.message);
+    }
+}
+
+
+// ==========================================
+// 24. DELETE CHAT
+// ==========================================
+
+async function deleteChat(conversationId) {
+
+    const confirmed = window.confirm(
+        "Are you sure you want to delete this conversation?"
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    const workspaceId = workspaceIds[currentWorkspace];
+
+    try {
+
+        const response = await fetch(
+            `${API_BASE_URL}/workspaces/${workspaceId}/conversations/${conversationId}`,
+            {
+                method: "DELETE"
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.detail || "Unable to delete conversation."
+            );
+        }
+
+        if (currentConversationId === conversationId) {
+            startNewChat();
+        }
+
+        await loadChatHistory();
+
+        showToast("Conversation deleted successfully.");
+
+    } catch (error) {
+
+        console.error("Delete conversation error:", error);
+
+        showToast(error.message);
+    }
+}
+
+
+// ==========================================
+// 25. INITIAL PAGE SETUP
 // ==========================================
 
 changeWorkspace();
