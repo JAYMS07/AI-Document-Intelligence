@@ -35,18 +35,32 @@
             "uploaded_at": "2026-12-02T05:44:24.664587+00:00"
         },
         {
-            "id": "902029975be24dd3b40a80eded235343",
+            "id": "a392b15143164e5bacb90c2ab1e88c0a",
             "original_filename": "jay-cv.pdf",
-            "stored_filename": "902029975be24dd3b40a80eded235343.pdf",
-            "text_filename": "902029975be24dd3b40a80eded235343.txt",
-            "chunk_filename": "902029975be24dd3b40a80eded235343.json",
+            "stored_filename": "a392b15143164e5bacb90c2ab1e88c0a.pdf",
+            "text_filename": "a392b15143164e5bacb90c2ab1e88c0a.txt",
+            "chunk_filename": "a392b15143164e5bacb90c2ab1e88c0a.json",
             "file_type": ".pdf",
             "file_size_bytes": 612654,
             "extracted_characters": 2380,
             "total_chunks": 6,
             "indexed_chunks": 6,
             "vector_indexed": true,
-            "uploaded_at": "2026-12-03T08:37:24.525107+00:00"
+            "uploaded_at": "2026-12-08T13:29:10.406305+00:00"
+        },
+        {
+            "id": "97a0ff0578304d09ad41dc9e40c84bff",
+            "original_filename": "Company Wise HR Contacts - HR Contacts (1).pdf",
+            "stored_filename": "97a0ff0578304d09ad41dc9e40c84bff.pdf",
+            "text_filename": "97a0ff0578304d09ad41dc9e40c84bff.txt",
+            "chunk_filename": "97a0ff0578304d09ad41dc9e40c84bff.json",
+            "file_type": ".pdf",
+            "file_size_bytes": 238170,
+            "extracted_characters": 158660,
+            "total_chunks": 401,
+            "indexed_chunks": 401,
+            "vector_indexed": true,
+            "uploaded_at": "2026-12-08T13:32:57.691407+00:00"
         }
     ],
     "3": [
@@ -59,22 +73,50 @@
             "file_size_bytes": 699066,
             "extracted_characters": 4117,
             "uploaded_at": "2026-12-02T06:07:03.050987+00:00"
+        },
+        {
+            "id": "111777399e774b7c8c5681c1ece7f81d",
+            "original_filename": "Infosys_DSA_Practice_Workbook.pdf",
+            "stored_filename": "111777399e774b7c8c5681c1ece7f81d.pdf",
+            "text_filename": "111777399e774b7c8c5681c1ece7f81d.txt",
+            "chunk_filename": "111777399e774b7c8c5681c1ece7f81d.json",
+            "file_type": ".pdf",
+            "file_size_bytes": 38542,
+            "extracted_characters": 29885,
+            "total_chunks": 77,
+            "indexed_chunks": 77,
+            "vector_indexed": true,
+            "uploaded_at": "2026-12-07T09:44:06.232052+00:00"
         }
     ],
     "2": [
         {
-            "id": "abf7fe559b9c484cb11219152460478f",
-            "original_filename": "Jays_New_Resume26.pdf",
-            "stored_filename": "abf7fe559b9c484cb11219152460478f.pdf",
-            "text_filename": "abf7fe559b9c484cb11219152460478f.txt",
-            "chunk_filename": "abf7fe559b9c484cb11219152460478f.json",
+            "id": "0300d2459c8c4bd0915c403d90025957",
+            "original_filename": "Infosys_Coding_Assessment_Prep_Guide.pdf",
+            "stored_filename": "0300d2459c8c4bd0915c403d90025957.pdf",
+            "text_filename": "0300d2459c8c4bd0915c403d90025957.txt",
+            "chunk_filename": "0300d2459c8c4bd0915c403d90025957.json",
             "file_type": ".pdf",
-            "file_size_bytes": 629978,
-            "extracted_characters": 3850,
-            "total_chunks": 9,
-            "indexed_chunks": 9,
+            "file_size_bytes": 21578,
+            "extracted_characters": 15295,
+            "total_chunks": 40,
+            "indexed_chunks": 40,
             "vector_indexed": true,
-            "uploaded_at": "2026-12-07T06:15:50.211724+00:00"
+            "uploaded_at": "2026-12-08T13:29:55.740329+00:00"
+        },
+        {
+            "id": "23864c4b09d94ce2a930193ce10b1e70",
+            "original_filename": "MERN-Rewise.pdf",
+            "stored_filename": "23864c4b09d94ce2a930193ce10b1e70.pdf",
+            "text_filename": "23864c4b09d94ce2a930193ce10b1e70.txt",
+            "chunk_filename": "23864c4b09d94ce2a930193ce10b1e70.json",
+            "file_type": ".pdf",
+            "file_size_bytes": 2258535,
+            "extracted_characters": 260,
+            "total_chunks": 1,
+            "indexed_chunks": 1,
+            "vector_indexed": true,
+            "uploaded_at": "2026-12-08T13:31:41.957929+00:00"
         }
     ]
 }
