@@ -1,0 +1,233 @@
+{
+    "1": [
+        {
+            "id": "b489c51a9a604a34bfdf4a9786b515e2",
+            "original_filename": "Social_Network_Ads.csv",
+            "stored_filename": "b489c51a9a604a34bfdf4a9786b515e2.csv",
+            "file_type": ".csv",
+            "file_size_bytes": 4903,
+            "total_sheets": 1,
+            "sheets": [
+                {
+                    "sheet_name": "Sheet1",
+                    "data_filename": "Sheet1.json",
+                    "total_rows": 400,
+                    "total_columns": 3,
+                    "columns": [
+                        {
+                            "name": "Age",
+                            "data_type": "int64",
+                            "missing_values": 0
+                        },
+                        {
+                            "name": "EstimatedSalary",
+                            "data_type": "int64",
+                            "missing_values": 0
+                        },
+                        {
+                            "name": "Purchased",
+                            "data_type": "int64",
+                            "missing_values": 0
+                        }
+                    ],
+                    "preview": [
+                        {
+                            "Age": 19,
+                            "EstimatedSalary": 19000,
+                            "Purchased": 0
+                        },
+                        {
+                            "Age": 35,
+                            "EstimatedSalary": 20000,
+                            "Purchased": 0
+                        },
+                        {
+                            "Age": 26,
+                            "EstimatedSalary": 43000,
+                            "Purchased": 0
+                        },
+                        {
+                            "Age": 27,
+                            "EstimatedSalary": 57000,
+                            "Purchased": 0
+                        },
+                        {
+                            "Age": 19,
+                            "EstimatedSalary": 76000,
+                            "Purchased": 0
+                        }
+                    ]
+                }
+            ],
+            "uploaded_at": "2026-12-12T15:08:19.108227+00:00"
+        },
+        {
+            "id": "d60a1e383652434590a55f73bcbdd8f9",
+            "original_filename": "Obesity Classification.csv",
+            "stored_filename": "d60a1e383652434590a55f73bcbdd8f9.csv",
+            "file_type": ".csv",
+            "file_size_bytes": 3962,
+            "total_sheets": 1,
+            "sheets": [
+                {
+                    "sheet_name": "Sheet1",
+                    "data_filename": "Sheet1.json",
+                    "total_rows": 108,
+                    "total_columns": 7,
+                    "columns": [
+                        {
+                            "name": "ID",
+                            "data_type": "int64",
+                            "missing_values": 0
+                        },
+                        {
+                            "name": "Age",
+                            "data_type": "int64",
+                            "missing_values": 0
+                        },
+                        {
+                            "name": "Gender",
+                            "data_type": "str",
+                            "missing_values": 0
+                        },
+                        {
+                            "name": "Height",
+                            "data_type": "int64",
+                            "missing_values": 0
+                        },
+                        {
+                            "name": "Weight",
+                            "data_type": "int64",
+                            "missing_values": 0
+                        },
+                        {
+                            "name": "BMI",
+                            "data_type": "float64",
+                            "missing_values": 0
+                        },
+                        {
+                            "name": "Label",
+                            "data_type": "str",
+                            "missing_values": 0
+                        }
+                    ],
+                    "preview": [
+                        {
+                            "ID": 1,
+                            "Age": 25,
+                            "Gender": "Male",
+                            "Height": 175,
+                            "Weight": 80,
+                            "BMI": 25.3,
+                            "Label": "Normal Weight"
+                        },
+                        {
+                            "ID": 2,
+                            "Age": 30,
+                            "Gender": "Female",
+                            "Height": 160,
+                            "Weight": 60,
+                            "BMI": 22.5,
+                            "Label": "Normal Weight"
+                        },
+                        {
+                            "ID": 3,
+                            "Age": 35,
+                            "Gender": "Male",
+                            "Height": 180,
+                            "Weight": 90,
+                            "BMI": 27.3,
+                            "Label": "Overweight"
+                        },
+                        {
+                            "ID": 4,
+                            "Age": 40,
+                            "Gender": "Female",
+                            "Height": 150,
+                            "Weight": 50,
+                            "BMI": 20.0,
+                            "Label": "Underweight"
+                        },
+                        {
+                            "ID": 5,
+                            "Age": 45,
+                            "Gender": "Male",
+                            "Height": 190,
+                            "Weight": 100,
+                            "BMI": 31.2,
+                            "Label": "Obese"
+                        }
+                    ]
+                }
+            ],
+            "uploaded_at": "2026-12-13T14:58:10.335336+00:00"
+        }
+    ],
+    "2": [
+        {
+            "id": "6144ba74e68742b8a583865e072b6776",
+            "original_filename": "employees.csv",
+            "stored_filename": "6144ba74e68742b8a583865e072b6776.csv",
+            "file_type": ".csv",
+            "file_size_bytes": 117,
+            "total_sheets": 1,
+            "sheets": [
+                {
+                    "sheet_name": "Sheet1",
+                    "data_filename": "Sheet1.json",
+                    "total_rows": 4,
+                    "total_columns": 4,
+                    "columns": [
+                        {
+                            "name": "employee_id",
+                            "data_type": "int64",
+                            "missing_values": 0
+                        },
+                        {
+                            "name": "name",
+                            "data_type": "str",
+                            "missing_values": 0
+                        },
+                        {
+                            "name": "department",
+                            "data_type": "str",
+                            "missing_values": 0
+                        },
+                        {
+                            "name": "salary",
+                            "data_type": "int64",
+                            "missing_values": 0
+                        }
+                    ],
+                    "preview": [
+                        {
+                            "employee_id": 101,
+                            "name": "Rahul",
+                            "department": "IT",
+                            "salary": 50000
+                        },
+                        {
+                            "employee_id": 102,
+                            "name": "Priya",
+                            "department": "HR",
+                            "salary": 45000
+                        },
+                        {
+                            "employee_id": 103,
+                            "name": "Amit",
+                            "department": "Finance",
+                            "salary": 60000
+                        },
+                        {
+                            "employee_id": 104,
+                            "name": "Neha",
+                            "department": "IT",
+                            "salary": 55000
+                        }
+                    ]
+                }
+            ],
+            "uploaded_at": "2026-12-13T11:15:47.435839+00:00"
+        }
+    ]
+}
