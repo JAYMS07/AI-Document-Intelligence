@@ -1,0 +1,21 @@
+expense_id,expense_date,department,expense_description,amount_inr,expense_category,office_location,approval_status
+EXP-2001,2026-01-05,Engineering,Cloud hosting,48500,Technology,Pune,Approved
+EXP-2002,2026-01-08,Sales,Client travel,32700,Travel,Mumbai,Approved
+EXP-2003,2026-01-12,Human Resources,Recruitment advertising,18500,Recruitment,Pune,Approved
+EXP-2004,2026-01-15,Marketing,Social media campaign,62000,Advertising,Bengaluru,Approved
+EXP-2005,2026-01-19,Finance,Audit software,24000,Software,Pune,Approved
+EXP-2006,2026-02-03,Engineering,Development tools,39500,Software,Hyderabad,Approved
+EXP-2007,2026-02-07,Operations,Warehouse supplies,21800,Supplies,Mumbai,Approved
+EXP-2008,2026-02-11,Sales,Regional travel,44600,Travel,Bengaluru,Pending
+EXP-2009,2026-02-14,Marketing,Email platform,15800,Software,Pune,Approved
+EXP-2010,2026-02-21,Human Resources,Employee training,28500,Training,Hyderabad,Approved
+EXP-2011,2026-03-02,Engineering,Cloud hosting,53200,Technology,Pune,Approved
+EXP-2012,2026-03-06,Finance,Tax advisory,36500,Professional Services,Mumbai,Approved
+EXP-2013,2026-03-10,Sales,Customer event,41800,Events,Hyderabad,Rejected
+EXP-2014,2026-03-14,Operations,Fleet maintenance,29400,Maintenance,Bengaluru,Approved
+EXP-2015,2026-03-18,Marketing,Search advertising,73500,Advertising,Mumbai,Approved
+EXP-2016,2026-04-04,Engineering,Security assessment,68000,Professional Services,Bengaluru,Pending
+EXP-2017,2026-04-09,Human Resources,Recruitment agency,47500,Recruitment,Mumbai,Approved
+EXP-2018,2026-04-13,Operations,Courier and delivery,12600,Logistics,Pune,Approved
+EXP-2019,2026-04-20,Finance,Accounting software,31200,Software,Hyderabad,Approved
+EXP-2020,2026-04-25,Sales,Client hospitality,22300,Client Relations,Pune,Approved

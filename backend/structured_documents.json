@@ -1,166 +1,236 @@
 {
     "1": [
         {
-            "id": "b489c51a9a604a34bfdf4a9786b515e2",
-            "original_filename": "Social_Network_Ads.csv",
-            "stored_filename": "b489c51a9a604a34bfdf4a9786b515e2.csv",
+            "id": "807ddaa0e1564b8e955f0808eed0fd33",
+            "original_filename": "knowbase_sample_company_expenses.csv",
+            "stored_filename": "807ddaa0e1564b8e955f0808eed0fd33.csv",
             "file_type": ".csv",
-            "file_size_bytes": 4903,
+            "file_size_bytes": 1751,
             "total_sheets": 1,
             "sheets": [
                 {
                     "sheet_name": "Sheet1",
                     "data_filename": "Sheet1.json",
-                    "total_rows": 400,
-                    "total_columns": 3,
+                    "total_rows": 20,
+                    "total_columns": 8,
                     "columns": [
                         {
-                            "name": "Age",
+                            "name": "expense_id",
+                            "data_type": "str",
+                            "missing_values": 0
+                        },
+                        {
+                            "name": "expense_date",
+                            "data_type": "str",
+                            "missing_values": 0
+                        },
+                        {
+                            "name": "department",
+                            "data_type": "str",
+                            "missing_values": 0
+                        },
+                        {
+                            "name": "expense_description",
+                            "data_type": "str",
+                            "missing_values": 0
+                        },
+                        {
+                            "name": "amount_inr",
                             "data_type": "int64",
                             "missing_values": 0
                         },
                         {
-                            "name": "EstimatedSalary",
-                            "data_type": "int64",
+                            "name": "expense_category",
+                            "data_type": "str",
                             "missing_values": 0
                         },
                         {
-                            "name": "Purchased",
-                            "data_type": "int64",
+                            "name": "office_location",
+                            "data_type": "str",
+                            "missing_values": 0
+                        },
+                        {
+                            "name": "approval_status",
+                            "data_type": "str",
                             "missing_values": 0
                         }
                     ],
                     "preview": [
                         {
-                            "Age": 19,
-                            "EstimatedSalary": 19000,
-                            "Purchased": 0
+                            "expense_id": "EXP-2001",
+                            "expense_date": "2026-01-05",
+                            "department": "Engineering",
+                            "expense_description": "Cloud hosting",
+                            "amount_inr": 48500,
+                            "expense_category": "Technology",
+                            "office_location": "Pune",
+                            "approval_status": "Approved"
                         },
                         {
-                            "Age": 35,
-                            "EstimatedSalary": 20000,
-                            "Purchased": 0
+                            "expense_id": "EXP-2002",
+                            "expense_date": "2026-01-08",
+                            "department": "Sales",
+                            "expense_description": "Client travel",
+                            "amount_inr": 32700,
+                            "expense_category": "Travel",
+                            "office_location": "Mumbai",
+                            "approval_status": "Approved"
                         },
                         {
-                            "Age": 26,
-                            "EstimatedSalary": 43000,
-                            "Purchased": 0
+                            "expense_id": "EXP-2003",
+                            "expense_date": "2026-01-12",
+                            "department": "Human Resources",
+                            "expense_description": "Recruitment advertising",
+                            "amount_inr": 18500,
+                            "expense_category": "Recruitment",
+                            "office_location": "Pune",
+                            "approval_status": "Approved"
                         },
                         {
-                            "Age": 27,
-                            "EstimatedSalary": 57000,
-                            "Purchased": 0
+                            "expense_id": "EXP-2004",
+                            "expense_date": "2026-01-15",
+                            "department": "Marketing",
+                            "expense_description": "Social media campaign",
+                            "amount_inr": 62000,
+                            "expense_category": "Advertising",
+                            "office_location": "Bengaluru",
+                            "approval_status": "Approved"
                         },
                         {
-                            "Age": 19,
-                            "EstimatedSalary": 76000,
-                            "Purchased": 0
+                            "expense_id": "EXP-2005",
+                            "expense_date": "2026-01-19",
+                            "department": "Finance",
+                            "expense_description": "Audit software",
+                            "amount_inr": 24000,
+                            "expense_category": "Software",
+                            "office_location": "Pune",
+                            "approval_status": "Approved"
                         }
                     ]
                 }
             ],
-            "uploaded_at": "2026-12-12T15:08:19.108227+00:00"
+            "uploaded_at": "2026-12-16T05:38:28.781513+00:00"
         },
         {
-            "id": "d60a1e383652434590a55f73bcbdd8f9",
-            "original_filename": "Obesity Classification.csv",
-            "stored_filename": "d60a1e383652434590a55f73bcbdd8f9.csv",
+            "id": "29e6c507089f48fca1d5ca5811156e13",
+            "original_filename": "knowbase_sample_employee_data.csv",
+            "stored_filename": "29e6c507089f48fca1d5ca5811156e13.csv",
             "file_type": ".csv",
-            "file_size_bytes": 3962,
+            "file_size_bytes": 1748,
             "total_sheets": 1,
             "sheets": [
                 {
                     "sheet_name": "Sheet1",
                     "data_filename": "Sheet1.json",
-                    "total_rows": 108,
-                    "total_columns": 7,
+                    "total_rows": 20,
+                    "total_columns": 9,
                     "columns": [
                         {
-                            "name": "ID",
+                            "name": "employee_id",
                             "data_type": "int64",
                             "missing_values": 0
                         },
                         {
-                            "name": "Age",
-                            "data_type": "int64",
-                            "missing_values": 0
-                        },
-                        {
-                            "name": "Gender",
+                            "name": "employee_name",
                             "data_type": "str",
                             "missing_values": 0
                         },
                         {
-                            "name": "Height",
+                            "name": "department",
+                            "data_type": "str",
+                            "missing_values": 0
+                        },
+                        {
+                            "name": "job_title",
+                            "data_type": "str",
+                            "missing_values": 0
+                        },
+                        {
+                            "name": "location",
+                            "data_type": "str",
+                            "missing_values": 0
+                        },
+                        {
+                            "name": "monthly_salary_inr",
                             "data_type": "int64",
                             "missing_values": 0
                         },
                         {
-                            "name": "Weight",
-                            "data_type": "int64",
+                            "name": "joining_date",
+                            "data_type": "str",
                             "missing_values": 0
                         },
                         {
-                            "name": "BMI",
+                            "name": "performance_rating_out_of_5",
                             "data_type": "float64",
                             "missing_values": 0
                         },
                         {
-                            "name": "Label",
+                            "name": "employment_status",
                             "data_type": "str",
                             "missing_values": 0
                         }
                     ],
                     "preview": [
                         {
-                            "ID": 1,
-                            "Age": 25,
-                            "Gender": "Male",
-                            "Height": 175,
-                            "Weight": 80,
-                            "BMI": 25.3,
-                            "Label": "Normal Weight"
+                            "employee_id": 1001,
+                            "employee_name": "Aarav Mehta",
+                            "department": "Engineering",
+                            "job_title": "Software Engineer",
+                            "location": "Pune",
+                            "monthly_salary_inr": 72000,
+                            "joining_date": "2023-04-10",
+                            "performance_rating_out_of_5": 4.2,
+                            "employment_status": "Active"
                         },
                         {
-                            "ID": 2,
-                            "Age": 30,
-                            "Gender": "Female",
-                            "Height": 160,
-                            "Weight": 60,
-                            "BMI": 22.5,
-                            "Label": "Normal Weight"
+                            "employee_id": 1002,
+                            "employee_name": "Diya Shah",
+                            "department": "Human Resources",
+                            "job_title": "HR Executive",
+                            "location": "Mumbai",
+                            "monthly_salary_inr": 54000,
+                            "joining_date": "2022-08-15",
+                            "performance_rating_out_of_5": 4.0,
+                            "employment_status": "Active"
                         },
                         {
-                            "ID": 3,
-                            "Age": 35,
-                            "Gender": "Male",
-                            "Height": 180,
-                            "Weight": 90,
-                            "BMI": 27.3,
-                            "Label": "Overweight"
+                            "employee_id": 1003,
+                            "employee_name": "Kabir Rao",
+                            "department": "Finance",
+                            "job_title": "Financial Analyst",
+                            "location": "Pune",
+                            "monthly_salary_inr": 68000,
+                            "joining_date": "2021-11-01",
+                            "performance_rating_out_of_5": 4.4,
+                            "employment_status": "Active"
                         },
                         {
-                            "ID": 4,
-                            "Age": 40,
-                            "Gender": "Female",
-                            "Height": 150,
-                            "Weight": 50,
-                            "BMI": 20.0,
-                            "Label": "Underweight"
+                            "employee_id": 1004,
+                            "employee_name": "Ananya Iyer",
+                            "department": "Sales",
+                            "job_title": "Sales Executive",
+                            "location": "Bengaluru",
+                            "monthly_salary_inr": 58000,
+                            "joining_date": "2024-01-08",
+                            "performance_rating_out_of_5": 3.8,
+                            "employment_status": "Active"
                         },
                         {
-                            "ID": 5,
-                            "Age": 45,
-                            "Gender": "Male",
-                            "Height": 190,
-                            "Weight": 100,
-                            "BMI": 31.2,
-                            "Label": "Obese"
+                            "employee_id": 1005,
+                            "employee_name": "Vivaan Nair",
+                            "department": "Engineering",
+                            "job_title": "Data Engineer",
+                            "location": "Hyderabad",
+                            "monthly_salary_inr": 85000,
+                            "joining_date": "2020-06-22",
+                            "performance_rating_out_of_5": 4.6,
+                            "employment_status": "Active"
                         }
                     ]
                 }
             ],
-            "uploaded_at": "2026-12-13T14:58:10.335336+00:00"
+            "uploaded_at": "2026-12-16T05:39:39.974077+00:00"
         }
     ],
     "2": [

@@ -16,11 +16,11 @@ from app.models import Conversation, Message
 
 def create_conversation(
     workspace_id,
+    user_id,
     title="New conversation",
     conversation_type="document",
     dataset_id=None
 ):
-
     if conversation_type not in ("document", "dataset"):
         raise ValueError("Invalid conversation type.")
 
@@ -28,16 +28,16 @@ def create_conversation(
         dataset_id = None
 
     if conversation_type == "dataset" and not dataset_id:
-        raise ValueError("Dataset ID is required for dataset conversations.")
+        raise ValueError("Dataset ID is required.")
 
     conversation_id = uuid.uuid4().hex
     now = datetime.now(timezone.utc)
 
     with SessionLocal() as db:
-
         conversation = Conversation(
             id=conversation_id,
             workspace_id=workspace_id,
+            user_id=user_id,
             title=title,
             conversation_type=conversation_type,
             dataset_id=str(dataset_id) if dataset_id is not None else None,
@@ -57,12 +57,12 @@ def create_conversation(
 
 def save_message(
     conversation_id,
+    user_id,
     role,
     content,
     sources=None,
     analysis_result=None
 ):
-
     now = datetime.now(timezone.utc)
 
     sources_json = json.dumps(
@@ -77,8 +77,12 @@ def save_message(
     )
 
     with SessionLocal() as db:
+        statement = select(Conversation).where(
+            Conversation.id == conversation_id,
+            Conversation.user_id == user_id
+        )
 
-        conversation = db.get(Conversation, conversation_id)
+        conversation = db.execute(statement).scalar_one_or_none()
 
         if conversation is None:
             raise ValueError("Conversation not found.")
@@ -102,10 +106,8 @@ def save_message(
 # LIST CONVERSATIONS
 # ==========================================
 
-def list_conversations(workspace_id):
-
+def list_conversations(workspace_id, user_id):
     with SessionLocal() as db:
-
         statement = (
             select(
                 Conversation.id,
@@ -122,7 +124,8 @@ def list_conversations(workspace_id):
                 Conversation.id == Message.conversation_id
             )
             .where(
-                Conversation.workspace_id == workspace_id
+                Conversation.workspace_id == workspace_id,
+                Conversation.user_id == user_id
             )
             .group_by(Conversation.id)
             .order_by(Conversation.updated_at.desc())
@@ -149,13 +152,12 @@ def list_conversations(workspace_id):
 # GET SINGLE CONVERSATION
 # ==========================================
 
-def get_conversation(conversation_id, workspace_id):
-
+def get_conversation(conversation_id, workspace_id, user_id):
     with SessionLocal() as db:
-
         statement = select(Conversation).where(
             Conversation.id == conversation_id,
-            Conversation.workspace_id == workspace_id
+            Conversation.workspace_id == workspace_id,
+            Conversation.user_id == user_id
         )
 
         conversation = db.execute(statement).scalar_one_or_none()
@@ -166,6 +168,7 @@ def get_conversation(conversation_id, workspace_id):
         result = {
             "id": conversation.id,
             "workspace_id": conversation.workspace_id,
+            "user_id": conversation.user_id,
             "title": conversation.title,
             "conversation_type": conversation.conversation_type,
             "dataset_id": conversation.dataset_id,
@@ -175,7 +178,6 @@ def get_conversation(conversation_id, workspace_id):
         }
 
         for message in conversation.messages:
-
             result["messages"].append({
                 "id": message.id,
                 "conversation_id": message.conversation_id,
@@ -197,15 +199,14 @@ def get_conversation(conversation_id, workspace_id):
 # RENAME CONVERSATION
 # ==========================================
 
-def rename_conversation(conversation_id, workspace_id, title):
-
+def rename_conversation(conversation_id, workspace_id, user_id, title):
     now = datetime.now(timezone.utc)
 
     with SessionLocal() as db:
-
         statement = select(Conversation).where(
             Conversation.id == conversation_id,
-            Conversation.workspace_id == workspace_id
+            Conversation.workspace_id == workspace_id,
+            Conversation.user_id == user_id
         )
 
         conversation = db.execute(statement).scalar_one_or_none()
@@ -225,13 +226,12 @@ def rename_conversation(conversation_id, workspace_id, title):
 # DELETE CONVERSATION
 # ==========================================
 
-def delete_conversation(conversation_id, workspace_id):
-
+def delete_conversation(conversation_id, workspace_id, user_id):
     with SessionLocal() as db:
-
         statement = select(Conversation).where(
             Conversation.id == conversation_id,
-            Conversation.workspace_id == workspace_id
+            Conversation.workspace_id == workspace_id,
+            Conversation.user_id == user_id
         )
 
         conversation = db.execute(statement).scalar_one_or_none()

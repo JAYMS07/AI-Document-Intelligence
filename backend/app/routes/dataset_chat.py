@@ -1,6 +1,9 @@
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 from pydantic import BaseModel, Field
+
+from app.models import User
+from app.routes.auth import get_current_user
 
 from app.services.dataset_question_answering import (
     dataset_question_answering_service
@@ -23,17 +26,19 @@ class DatasetQuestionRequest(BaseModel):
 def ask_dataset_question(
     workspace_id: int,
     dataset_id: str,
-    request: DatasetQuestionRequest
+    request: DatasetQuestionRequest,
+    current_user: User = Depends(get_current_user)
 ):
     if workspace_id not in [1, 2, 3, 4]:
         raise HTTPException(404, "Workspace not found.")
 
     try:
-        # 1. Validate an existing dataset conversation, if supplied.
+        # 1. Validate existing conversation ownership.
         if request.conversation_id:
             conversation = conversation_store.get_conversation(
                 request.conversation_id,
-                workspace_id
+                workspace_id,
+                current_user.id
             )
 
             if not conversation:
@@ -70,28 +75,31 @@ def ask_dataset_question(
 
             conversation_id = conversation_store.create_conversation(
                 workspace_id=workspace_id,
+                user_id=current_user.id,
                 title=title,
                 conversation_type="dataset",
                 dataset_id=dataset_id
             )
 
-        # 4. Save the user's question.
+        # 4. Save user's question.
         conversation_store.save_message(
             conversation_id=conversation_id,
+            user_id=current_user.id,
             role="user",
             content=request.question
         )
 
-        # 5. Save the AI answer and calculated result.
+        # 5. Save AI answer and calculated result.
         conversation_store.save_message(
             conversation_id=conversation_id,
+            user_id=current_user.id,
             role="assistant",
             content=result["answer"],
             sources=[],
             analysis_result=result["calculated_result"]
         )
 
-        # 6. Return the result and conversation ID.
+        # 6. Return result.
         result["conversation_id"] = conversation_id
 
         return result

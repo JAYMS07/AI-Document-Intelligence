@@ -16,6 +16,8 @@ from app.routes.chat import router as chat_router
 from app.routes.structured_data import router as structured_data_router
 from app.routes.dataset_chat import router as dataset_chat_router
 
+from app.routes import auth
+
 # ==========================================
 # 1. FILE STORAGE CONFIGURATION
 # ==========================================
@@ -75,6 +77,9 @@ app = FastAPI(
 app.include_router(chat_router)
 app.include_router(structured_data_router)
 app.include_router(dataset_chat_router)
+
+app.include_router(auth.router)
+
 # ==========================================
 # 4. CORS CONFIGURATION
 # ==========================================

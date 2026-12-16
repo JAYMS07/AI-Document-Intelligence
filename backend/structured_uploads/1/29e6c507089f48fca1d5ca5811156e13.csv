@@ -1,0 +1,21 @@
+employee_id,employee_name,department,job_title,location,monthly_salary_inr,joining_date,performance_rating_out_of_5,employment_status
+1001,Aarav Mehta,Engineering,Software Engineer,Pune,72000,2023-04-10,4.2,Active
+1002,Diya Shah,Human Resources,HR Executive,Mumbai,54000,2022-08-15,4.0,Active
+1003,Kabir Rao,Finance,Financial Analyst,Pune,68000,2021-11-01,4.4,Active
+1004,Ananya Iyer,Sales,Sales Executive,Bengaluru,58000,2024-01-08,3.8,Active
+1005,Vivaan Nair,Engineering,Data Engineer,Hyderabad,85000,2020-06-22,4.6,Active
+1006,Isha Kulkarni,Marketing,Marketing Specialist,Pune,62000,2022-03-14,4.1,Active
+1007,Arjun Desai,Operations,Operations Associate,Mumbai,49000,2023-09-04,3.7,Active
+1008,Sara Khan,Finance,Accountant,Bengaluru,61000,2021-02-17,4.3,Active
+1009,Reyansh Gupta,Engineering,QA Engineer,Pune,65000,2022-12-05,4.0,Active
+1010,Myra Joshi,Human Resources,Talent Acquisition,Hyderabad,57000,2023-07-19,4.5,Active
+1011,Atharv Patil,Sales,Account Manager,Pune,76000,2020-10-12,4.4,Active
+1012,Aadhya Menon,Marketing,Content Strategist,Bengaluru,64000,2021-05-03,4.2,Active
+1013,Krishna Verma,Operations,Logistics Coordinator,Hyderabad,52000,2024-02-12,3.6,Active
+1014,Saanvi Kapoor,Engineering,Backend Developer,Mumbai,92000,2019-07-29,4.7,Active
+1015,Rudra Chavan,Finance,Finance Manager,Pune,110000,2018-04-16,4.8,Active
+1016,Pari Reddy,Sales,Business Development,Hyderabad,60000,2023-11-20,3.9,Active
+1017,Advik Sinha,Engineering,Product Designer,Bengaluru,78000,2022-06-06,4.1,Active
+1018,Navya Bhat,Human Resources,HR Manager,Pune,88000,2019-09-23,4.6,Active
+1019,Yuvaan Ghosh,Operations,Operations Manager,Mumbai,82000,2020-01-13,4.3,Active
+1020,Kiara Fernandes,Marketing,Digital Marketing,Hyderabad,59000,2024-03-18,3.8,Active

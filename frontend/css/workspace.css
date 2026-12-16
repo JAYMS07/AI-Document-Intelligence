@@ -1391,3 +1391,441 @@ footer span {
     }
 
 }
+
+
+/* ==========================================
+   DATASET INTELLIGENCE
+========================================== */
+
+.dataset-section {
+    margin-top: 30px;
+    width: 100%;
+}
+
+.dataset-panel {
+    background: var(--card-bg, #ffffff);
+    border: 1px solid var(--border, #e8e8ef);
+    border-radius: 18px;
+    padding: 28px;
+    box-shadow: var(--shadow, 0 5px 20px rgba(0, 0, 0, 0.04));
+}
+
+.dataset-panel .panel-heading {
+    margin-bottom: 24px;
+}
+
+.dataset-upload-area {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 22px;
+    background: #f8f7ff;
+    border: 1px dashed #c9c2f5;
+    border-radius: 14px;
+}
+
+.dataset-upload-content {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.dataset-upload-icon {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: #ece9ff;
+    color: #6954d8;
+    font-size: 25px;
+    font-weight: 700;
+}
+
+.dataset-upload-content h3 {
+    margin: 0 0 5px;
+    font-size: 15px;
+    color: #25243a;
+}
+
+.dataset-upload-content p {
+    margin: 0;
+    color: #77758a;
+    font-size: 13px;
+}
+
+.dataset-upload-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 20px;
+    border-radius: 9px;
+    background: #6954d8;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+    white-space: nowrap;
+}
+
+.dataset-upload-button:hover {
+    background: #5540c0;
+    transform: translateY(-1px);
+}
+
+.dataset-status {
+    min-height: 18px;
+    margin: 10px 0 18px;
+    font-size: 13px;
+    color: #6954d8;
+}
+
+.dataset-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    align-items: end;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.dataset-control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.dataset-control-group label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #55536a;
+}
+
+.dataset-control-group select {
+    width: 100%;
+    min-height: 43px;
+    padding: 0 12px;
+    border: 1px solid #e4e2ec;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #29283b;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+}
+
+.dataset-control-group select:focus {
+    border-color: #8875e7;
+    box-shadow: 0 0 0 3px rgba(105, 84, 216, 0.1);
+}
+
+.dataset-delete-button {
+    min-height: 43px;
+    padding: 0 15px;
+    border: 1px solid #f0caca;
+    border-radius: 9px;
+    background: #fff7f7;
+    color: #c44545;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.dataset-delete-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.dataset-delete-button:not(:disabled):hover {
+    background: #ffeaea;
+}
+
+.dataset-info {
+    margin-bottom: 24px;
+}
+
+.dataset-empty-state {
+    padding: 30px 20px;
+    text-align: center;
+    background: #fafaff;
+    border: 1px solid #eeedf5;
+    border-radius: 12px;
+}
+
+.dataset-empty-icon {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 12px;
+    border-radius: 13px;
+    background: #efedff;
+    color: #6954d8;
+    font-size: 23px;
+}
+
+.dataset-empty-state h3 {
+    margin: 0 0 7px;
+    color: #302e43;
+    font-size: 15px;
+}
+
+.dataset-empty-state p {
+    max-width: 430px;
+    margin: 0 auto;
+    color: #858296;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.dataset-question-panel {
+    padding: 22px;
+    border: 1px solid #eae8f3;
+    border-radius: 14px;
+    background: #fcfbff;
+}
+
+.dataset-question-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 18px;
+}
+
+.dataset-question-heading h3 {
+    margin: 0 0 6px;
+    color: #29283b;
+    font-size: 16px;
+}
+
+.dataset-question-heading p {
+    margin: 0;
+    color: #858296;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.dataset-ai-icon {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: #ece9ff;
+    color: #6954d8;
+    font-size: 20px;
+}
+
+.dataset-question-input-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px;
+    background: #ffffff;
+    border: 1px solid #e5e2ef;
+    border-radius: 11px;
+}
+
+.dataset-question-input-wrapper:focus-within {
+    border-color: #8875e7;
+    box-shadow: 0 0 0 3px rgba(105, 84, 216, 0.08);
+}
+
+.dataset-question-input-wrapper input {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    padding: 0 10px;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #29283b;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.dataset-question-input-wrapper button {
+    min-height: 40px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 8px;
+    background: #6954d8;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.dataset-question-input-wrapper button:hover:not(:disabled) {
+    background: #5540c0;
+}
+
+.dataset-question-input-wrapper button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.dataset-answer {
+    margin-top: 18px;
+}
+
+.dataset-answer:empty {
+    display: none;
+}
+
+.dataset-answer-card {
+    padding: 18px;
+    border: 1px solid #e8e5f5;
+    border-radius: 11px;
+    background: #ffffff;
+}
+
+.dataset-answer-card h4 {
+    margin: 0 0 10px;
+    color: #302e43;
+    font-size: 14px;
+}
+
+.dataset-answer-card p {
+    margin: 0;
+    color: #656377;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.dataset-result-value {
+    display: inline-block;
+    margin: 8px 0 12px;
+    padding: 9px 13px;
+    border-radius: 8px;
+    background: #efedff;
+    color: #5944c3;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.dataset-error {
+    padding: 13px 15px;
+    border: 1px solid #f1cccc;
+    border-radius: 9px;
+    background: #fff6f6;
+    color: #bd4444;
+    font-size: 13px;
+}
+
+.dataset-loading {
+    padding: 14px;
+    color: #6954d8;
+    font-size: 13px;
+}
+
+.dataset-info-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.dataset-info-card {
+    padding: 15px;
+    border: 1px solid #eeedf5;
+    border-radius: 10px;
+    background: #fafaff;
+}
+
+.dataset-info-card span {
+    display: block;
+    margin-bottom: 7px;
+    color: #858296;
+    font-size: 11px;
+}
+
+.dataset-info-card strong {
+    color: #302e43;
+    font-size: 19px;
+}
+
+.dataset-info-details {
+    padding: 17px;
+    border: 1px solid #eeedf5;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+.dataset-info-details h4 {
+    margin: 0 0 12px;
+    color: #302e43;
+    font-size: 13px;
+}
+
+.dataset-column-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.dataset-column-tag {
+    padding: 6px 10px;
+    border-radius: 7px;
+    background: #f0eff8;
+    color: #5d5878;
+    font-size: 11px;
+}
+
+/* RESPONSIVE DATASET LAYOUT */
+
+@media (max-width: 900px) {
+    .dataset-controls {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .dataset-delete-button {
+        grid-column: 1 / -1;
+    }
+
+    .dataset-info-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .dataset-panel {
+        padding: 17px;
+    }
+
+    .dataset-upload-area {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .dataset-upload-button {
+        width: 100%;
+    }
+
+    .dataset-controls {
+        grid-template-columns: 1fr;
+    }
+
+    .dataset-delete-button {
+        grid-column: auto;
+    }
+
+    .dataset-info-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .dataset-question-input-wrapper {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .dataset-question-input-wrapper button {
+        width: 100%;
+    }
+}

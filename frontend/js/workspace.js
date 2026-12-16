@@ -208,6 +208,7 @@ function changeWorkspace() {
 
     loadDocuments(currentWorkspace);
     loadChatHistory();
+    loadDatasets(currentWorkspace);
 }
 
 workspaceSelect.addEventListener("change", changeWorkspace);
@@ -1180,6 +1181,548 @@ async function deleteChat(conversationId) {
 
 // ==========================================
 // 25. INITIAL PAGE SETUP
+// ==========================================
+
+
+// ==========================================
+// 26. DATASET INTELLIGENCE
+// ==========================================
+
+const datasetUpload = document.getElementById("datasetUpload");
+const datasetUploadStatus = document.getElementById("datasetUploadStatus");
+const datasetSelect = document.getElementById("datasetSelect");
+const datasetSheetSelect = document.getElementById("datasetSheetSelect");
+const deleteDatasetButton = document.getElementById("deleteDatasetButton");
+const datasetInfo = document.getElementById("datasetInfo");
+const datasetQuestionForm = document.getElementById("datasetQuestionForm");
+const datasetQuestionInput = document.getElementById("datasetQuestionInput");
+const datasetAskButton = document.getElementById("datasetAskButton");
+const datasetAnswer = document.getElementById("datasetAnswer");
+
+let currentDatasets = [];
+let selectedDataset = null;
+
+
+// ==========================================
+// 27. DATASET NOTIFICATION
+// ==========================================
+
+function showDatasetStatus(message, isError = false) {
+    if (!datasetUploadStatus) return;
+
+    datasetUploadStatus.textContent = message;
+    datasetUploadStatus.style.color = isError ? "#dc3545" : "#198754";
+}
+
+
+// ==========================================
+// 28. LOAD DATASETS
+// ==========================================
+
+async function loadDatasets(workspaceKey = currentWorkspace) {
+
+    const workspaceId = workspaceIds[workspaceKey];
+
+    if (!workspaceId || !datasetSelect) return;
+
+    try {
+        const response = await fetch(
+            `${API_BASE_URL}/workspaces/${workspaceId}/datasets`
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.detail || "Unable to load datasets.");
+        }
+
+        if (currentWorkspace !== workspaceKey) return;
+
+        currentDatasets = result.datasets || [];
+
+        datasetSelect.replaceChildren();
+
+        const defaultOption = document.createElement("option");
+        defaultOption.value = "";
+        defaultOption.textContent = "Select a dataset";
+        datasetSelect.appendChild(defaultOption);
+
+        currentDatasets.forEach(dataset => {
+            const option = document.createElement("option");
+            option.value = dataset.id;
+            option.textContent = dataset.original_filename;
+            datasetSelect.appendChild(option);
+        });
+
+        selectedDataset = null;
+
+        datasetSheetSelect.replaceChildren();
+        datasetSheetSelect.disabled = true;
+
+        deleteDatasetButton.disabled = true;
+        datasetAskButton.disabled = true;
+        datasetQuestionInput.disabled = true;
+
+        datasetInfo.replaceChildren();
+        datasetAnswer.replaceChildren();
+
+        if (currentDatasets.length === 0) {
+
+            showDatasetStatus("No datasets uploaded in this workspace.");
+
+            const message = document.createElement("p");
+            message.textContent = "Upload a CSV or Excel file to get started.";
+            datasetInfo.appendChild(message);
+
+        } else {
+            showDatasetStatus(
+                `${currentDatasets.length} dataset(s) available.`
+            );
+        }
+
+    } catch (error) {
+        console.error("Dataset loading error:", error);
+        showDatasetStatus(error.message, true);
+    }
+}
+
+
+// ==========================================
+// 29. DATASET SELECTION
+// ==========================================
+
+async function selectDataset(datasetId) {
+
+    const workspaceId = workspaceIds[currentWorkspace];
+
+    if (!datasetId) {
+
+        selectedDataset = null;
+
+        datasetSheetSelect.replaceChildren();
+        datasetSheetSelect.disabled = true;
+
+        deleteDatasetButton.disabled = true;
+        datasetAskButton.disabled = true;
+        datasetQuestionInput.disabled = true;
+
+        datasetInfo.replaceChildren();
+        datasetAnswer.replaceChildren();
+
+        return;
+    }
+
+    // Disable controls while dataset details load.
+    datasetAskButton.disabled = true;
+    datasetQuestionInput.disabled = true;
+    deleteDatasetButton.disabled = true;
+
+    try {
+
+        const response = await fetch(
+            `${API_BASE_URL}/workspaces/${workspaceId}/datasets/${encodeURIComponent(datasetId)}`
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.detail || "Unable to load dataset details.");
+        }
+
+        selectedDataset = result.dataset;
+
+        datasetSheetSelect.replaceChildren();
+
+        selectedDataset.sheets.forEach(sheet => {
+
+            const option = document.createElement("option");
+            option.value = sheet.sheet_name;
+            option.textContent = sheet.sheet_name;
+
+            datasetSheetSelect.appendChild(option);
+        });
+
+        datasetSheetSelect.disabled = false;
+
+        deleteDatasetButton.disabled = false;
+
+        // IMPORTANT: Enable Analyze after dataset selection.
+        datasetAskButton.disabled = false;
+        datasetQuestionInput.disabled = false;
+
+        renderDatasetInfo();
+
+        datasetAnswer.replaceChildren();
+
+        showDatasetStatus("Dataset selected successfully.");
+
+    } catch (error) {
+
+        selectedDataset = null;
+
+        console.error("Dataset selection error:", error);
+
+        showDatasetStatus(error.message, true);
+
+        datasetAskButton.disabled = true;
+        datasetQuestionInput.disabled = true;
+        deleteDatasetButton.disabled = true;
+    }
+}
+
+if (datasetSelect) {
+    datasetSelect.addEventListener("change", function () {
+        selectDataset(this.value);
+    });
+}
+
+
+// ==========================================
+// 30. DISPLAY DATASET INFORMATION
+// ==========================================
+
+function renderDatasetInfo() {
+
+    if (!selectedDataset) return;
+
+    const sheetName = datasetSheetSelect.value;
+
+    const sheet = selectedDataset.sheets.find(
+        item => item.sheet_name === sheetName
+    );
+
+    if (!sheet) return;
+
+    datasetInfo.replaceChildren();
+
+    const heading = document.createElement("h3");
+    heading.textContent = selectedDataset.original_filename;
+
+    const summary = document.createElement("p");
+
+    summary.textContent =
+        `${sheet.total_rows} rows · ${sheet.total_columns} columns · ${selectedDataset.file_type.toUpperCase()}`;
+
+    const columnHeading = document.createElement("h4");
+    columnHeading.textContent = "Columns";
+
+    const columnList = document.createElement("ul");
+
+    sheet.columns.forEach(column => {
+
+        const item = document.createElement("li");
+
+        item.textContent =
+            `${column.name} (${column.data_type}) · ${column.missing_values} missing`;
+
+        columnList.appendChild(item);
+    });
+
+    const previewHeading = document.createElement("h4");
+    previewHeading.textContent = "Data Preview (First 5 Rows)";
+
+    const preview = document.createElement("pre");
+
+    preview.textContent = JSON.stringify(
+        sheet.preview,
+        null,
+        2
+    );
+
+    datasetInfo.append(
+        heading,
+        summary,
+        columnHeading,
+        columnList,
+        previewHeading,
+        preview
+    );
+}
+
+if (datasetSheetSelect) {
+    datasetSheetSelect.addEventListener("change", function () {
+
+        renderDatasetInfo();
+
+        datasetAnswer.replaceChildren();
+    });
+}
+
+
+// ==========================================
+// 31. UPLOAD DATASET
+// ==========================================
+
+async function uploadDataset(file) {
+
+    if (!file) return;
+
+    const workspaceId = workspaceIds[currentWorkspace];
+
+    const extension = file.name.split(".").pop().toLowerCase();
+
+    if (!["csv", "xlsx"].includes(extension)) {
+        showDatasetStatus("Only CSV and XLSX files are supported.", true);
+        return;
+    }
+
+    if (file.size === 0 || file.size > 10 * 1024 * 1024) {
+        showDatasetStatus(
+            "File must be non-empty and no larger than 10 MB.",
+            true
+        );
+        return;
+    }
+
+    datasetUpload.disabled = true;
+
+    try {
+
+        showDatasetStatus("Uploading and processing dataset...");
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        const response = await fetch(
+            `${API_BASE_URL}/workspaces/${workspaceId}/datasets/upload`,
+            {
+                method: "POST",
+                body: formData
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.detail || "Dataset upload failed.");
+        }
+
+        await loadDatasets(currentWorkspace);
+
+        datasetSelect.value = result.dataset.id;
+
+        await selectDataset(result.dataset.id);
+
+        showDatasetStatus("Dataset uploaded successfully!");
+
+        showToast("Dataset uploaded successfully!");
+
+    } catch (error) {
+
+        console.error("Dataset upload error:", error);
+        showDatasetStatus(error.message, true);
+
+    } finally {
+
+        datasetUpload.disabled = false;
+        datasetUpload.value = "";
+    }
+}
+
+if (datasetUpload) {
+    datasetUpload.addEventListener("change", function () {
+
+        const file = this.files[0];
+
+        if (file) {
+            uploadDataset(file);
+        }
+    });
+}
+
+
+// ==========================================
+// 32. DELETE DATASET
+// ==========================================
+
+if (deleteDatasetButton) {
+
+    deleteDatasetButton.addEventListener("click", async function () {
+
+        if (!selectedDataset) return;
+
+        const confirmed = window.confirm(
+            `Delete "${selectedDataset.original_filename}"?\n\nThis action cannot be undone.`
+        );
+
+        if (!confirmed) return;
+
+        const workspaceId = workspaceIds[currentWorkspace];
+        const datasetId = selectedDataset.id;
+
+        deleteDatasetButton.disabled = true;
+        datasetAskButton.disabled = true;
+
+        try {
+
+            const response = await fetch(
+                `${API_BASE_URL}/workspaces/${workspaceId}/datasets/${encodeURIComponent(datasetId)}`,
+                {
+                    method: "DELETE"
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.detail || "Dataset deletion failed.");
+            }
+
+            await loadDatasets(currentWorkspace);
+
+            showToast("Dataset deleted successfully!");
+            showDatasetStatus("Dataset deleted successfully.");
+
+        } catch (error) {
+
+            console.error("Dataset deletion error:", error);
+
+            showDatasetStatus(error.message, true);
+
+            deleteDatasetButton.disabled = false;
+            datasetAskButton.disabled = false;
+        }
+    });
+}
+
+
+
+ // ==========================================
+ // 33. ASK DATASET QUESTION
+ // ==========================================
+
+let datasetConversationId = null;
+
+if (datasetQuestionForm) {
+
+    datasetQuestionForm.addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+        const question = datasetQuestionInput.value.trim();
+
+        if (!question) {
+            showDatasetStatus("Enter a question first.", true);
+            return;
+        }
+
+        if (!selectedDataset) {
+            showDatasetStatus("Select a dataset first.", true);
+            return;
+        }
+
+        const workspaceId = workspaceIds[currentWorkspace];
+        const datasetId = selectedDataset.id;
+
+        datasetAskButton.disabled = true;
+        datasetQuestionInput.disabled = true;
+
+        datasetAnswer.replaceChildren();
+
+        const loading = document.createElement("p");
+        loading.textContent = "Analyzing your dataset...";
+        datasetAnswer.appendChild(loading);
+
+        try {
+
+            const response = await fetch(
+                `${API_BASE_URL}/workspaces/${workspaceId}/datasets/${encodeURIComponent(datasetId)}/ask`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        question: question,
+                        sheet_name: datasetSheetSelect.value || null,
+                        conversation_id: datasetConversationId
+                    })
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.detail || "Dataset analysis failed.");
+            }
+
+            // Retain conversation ID for follow-up questions.
+            datasetConversationId = result.conversation_id;
+
+            datasetAnswer.replaceChildren();
+
+            const heading = document.createElement("h3");
+            heading.textContent = "KnowBase Dataset Analysis";
+
+            const datasetName = document.createElement("p");
+            datasetName.textContent = `Dataset: ${result.dataset_name}`;
+
+            const sheetName = document.createElement("p");
+            sheetName.textContent = `Sheet: ${result.sheet_name}`;
+
+            const answerHeading = document.createElement("h4");
+            answerHeading.textContent = "AI Answer";
+
+            const answerText = document.createElement("div");
+            answerText.className = "ai-answer";
+
+            renderMarkdown(answerText, result.answer);
+
+            const resultHeading = document.createElement("h4");
+            resultHeading.textContent = "Calculated Result";
+
+            const calculation = document.createElement("pre");
+            calculation.textContent = JSON.stringify(
+                result.calculated_result,
+                null,
+                2
+            );
+
+            datasetAnswer.append(
+                heading,
+                datasetName,
+                sheetName,
+                answerHeading,
+                answerText,
+                resultHeading,
+                calculation
+            );
+
+            datasetQuestionInput.value = "";
+
+            showDatasetStatus("Analysis completed successfully.");
+
+            // Refresh the existing shared conversation history.
+            if (typeof loadChatHistory === "function") {
+                await loadChatHistory();
+            }
+
+        } catch (error) {
+
+            console.error("Dataset question error:", error);
+
+            datasetAnswer.replaceChildren();
+
+            const errorMessage = document.createElement("p");
+            errorMessage.textContent = error.message;
+            errorMessage.style.color = "#dc3545";
+
+            datasetAnswer.appendChild(errorMessage);
+
+        } finally {
+
+            datasetAskButton.disabled = !selectedDataset;
+            datasetQuestionInput.disabled = !selectedDataset;
+
+            if (selectedDataset) {
+                datasetQuestionInput.focus();
+            }
+        }
+    });
+}
+
+// ==========================================
+// 34. INITIAL PAGE SETUP
 // ==========================================
 
 changeWorkspace();

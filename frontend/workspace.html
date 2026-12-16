@@ -1,4 +1,4 @@
-
+ 
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -216,7 +216,7 @@
             </section>
 
 
-            <!-- MAIN WORKSPACE -->
+            <!-- DOCUMENT LIBRARY AND AI ASSISTANT -->
 
             <section class="workspace-layout">
 
@@ -402,6 +402,176 @@
                     <p class="chat-disclaimer">
                         ✦ AI-generated answers based on your workspace documents.
                     </p>
+
+                </div>
+
+            </section>
+
+
+            <!-- DATASET INTELLIGENCE -->
+
+            <section class="dataset-section" id="datasetSection">
+
+                <div class="dataset-panel">
+
+                    <!-- DATASET HEADER -->
+
+                    <div class="panel-heading">
+
+                        <div>
+                            <div class="section-kicker">STRUCTURED DATA ANALYTICS</div>
+                            <h2>Dataset Intelligence</h2>
+                            <p>
+                                Upload Excel and CSV files and ask AI questions
+                                about your structured business data.
+                            </p>
+                        </div>
+
+                        <div class="panel-heading-icon">▦</div>
+
+                    </div>
+
+
+                    <!-- DATASET UPLOAD -->
+
+                    <div class="dataset-upload-area">
+
+                        <div class="dataset-upload-content">
+
+                            <div class="dataset-upload-icon">↑</div>
+
+                            <div>
+                                <h3>Upload a dataset</h3>
+                                <p>
+                                    Select an Excel or CSV file to analyze
+                                    it using KnowBase AI.
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <label for="datasetUpload" class="dataset-upload-button">
+                            Browse files
+                        </label>
+
+                        <input
+                            type="file"
+                            id="datasetUpload"
+                            accept=".csv,.xlsx"
+                            hidden
+                        >
+
+                    </div>
+
+                    <p id="datasetUploadStatus" class="dataset-status" aria-live="polite"></p>
+
+
+                    <!-- DATASET SELECTION -->
+
+                    <div class="dataset-controls">
+
+                        <div class="dataset-control-group">
+
+                            <label for="datasetSelect">Select dataset</label>
+
+                            <select id="datasetSelect">
+                                <option value="">Loading datasets...</option>
+                            </select>
+
+                        </div>
+
+
+                        <div class="dataset-control-group">
+
+                            <label for="datasetSheetSelect">Select Excel sheet</label>
+
+                            <select id="datasetSheetSelect" disabled>
+                                <option value="">Select a dataset first</option>
+                            </select>
+
+                        </div>
+
+
+                        <button
+                            type="button"
+                            id="deleteDatasetButton"
+                            class="dataset-delete-button"
+                            disabled
+                        >
+                            Delete dataset
+                        </button>
+
+                    </div>
+
+
+                    <!-- DATASET INFORMATION -->
+
+                    <div id="datasetInfo" class="dataset-info" aria-live="polite">
+
+                        <div class="dataset-empty-state">
+                            <div class="dataset-empty-icon">▦</div>
+
+                            <h3>No dataset selected</h3>
+
+                            <p>
+                                Upload a CSV or Excel file, then select it
+                                to view its information and start analyzing.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <!-- DATASET AI QUESTION -->
+
+                    <div class="dataset-question-panel">
+
+                        <div class="dataset-question-heading">
+
+                            <div>
+                                <h3>Ask your dataset</h3>
+                                <p>
+                                    Ask questions about averages, totals,
+                                    counts, maximums, minimums and groups.
+                                </p>
+                            </div>
+
+                            <div class="dataset-ai-icon">✦</div>
+
+                        </div>
+
+
+                        <form id="datasetQuestionForm">
+
+                            <div class="dataset-question-input-wrapper">
+
+                                <input
+                                    type="text"
+                                    id="datasetQuestionInput"
+                                    placeholder="Example: What is the average salary?"
+                                    autocomplete="off"
+                                    maxlength="2000"
+                                    required
+                                >
+
+                                <button type="submit" id="datasetAskButton" disabled>
+                                    Analyze ↑
+                                </button>
+
+                            </div>
+
+                        </form>
+
+
+                        <!-- DATASET ANSWER -->
+
+                        <div
+                            id="datasetAnswer"
+                            class="dataset-answer"
+                            aria-live="polite"
+                        ></div>
+
+                    </div>
 
                 </div>
 

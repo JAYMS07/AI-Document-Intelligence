@@ -1,8 +1,11 @@
 
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 from pydantic import BaseModel, Field
+
+from app.models import User
+from app.routes.auth import get_current_user
 
 from app.services.question_answering import question_answering_service
 from app.services.conversation_store import (
@@ -43,7 +46,7 @@ class ConversationRenameRequest(BaseModel):
 # WORKSPACE VALIDATION
 # ==========================================
 
-def validate_workspace(workspace_id):
+def validate_workspace(workspace_id: int):
     if workspace_id not in [1, 2, 3, 4]:
         raise HTTPException(
             status_code=404,
@@ -58,19 +61,29 @@ def validate_workspace(workspace_id):
 @router.post("/api/workspaces/{workspace_id}/conversations")
 def create_new_conversation(
     workspace_id: int,
-    request: ConversationCreateRequest
+    request: ConversationCreateRequest,
+    current_user: User = Depends(get_current_user)
 ):
     validate_workspace(workspace_id)
 
+    title = request.title.strip()
+
+    if not title:
+        raise HTTPException(
+            status_code=400,
+            detail="Conversation title cannot be empty."
+        )
+
     conversation_id = create_conversation(
         workspace_id,
-        request.title.strip()
+        current_user.id,
+        title
     )
 
     return {
         "success": True,
         "conversation_id": conversation_id,
-        "title": request.title.strip(),
+        "title": title,
         "workspace_id": workspace_id
     }
 
@@ -80,10 +93,16 @@ def create_new_conversation(
 # ==========================================
 
 @router.get("/api/workspaces/{workspace_id}/conversations")
-def get_chat_history(workspace_id: int):
+def get_chat_history(
+    workspace_id: int,
+    current_user: User = Depends(get_current_user)
+):
     validate_workspace(workspace_id)
 
-    conversations = list_conversations(workspace_id)
+    conversations = list_conversations(
+        workspace_id,
+        current_user.id
+    )
 
     return {
         "success": True,
@@ -100,12 +119,17 @@ def get_chat_history(workspace_id: int):
 @router.get(
     "/api/workspaces/{workspace_id}/conversations/{conversation_id}"
 )
-def open_conversation(workspace_id: int, conversation_id: str):
+def open_conversation(
+    workspace_id: int,
+    conversation_id: str,
+    current_user: User = Depends(get_current_user)
+):
     validate_workspace(workspace_id)
 
     conversation = get_conversation(
         conversation_id,
-        workspace_id
+        workspace_id,
+        current_user.id
     )
 
     if conversation is None:
@@ -130,7 +154,8 @@ def open_conversation(workspace_id: int, conversation_id: str):
 def update_conversation_title(
     workspace_id: int,
     conversation_id: str,
-    request: ConversationRenameRequest
+    request: ConversationRenameRequest,
+    current_user: User = Depends(get_current_user)
 ):
     validate_workspace(workspace_id)
 
@@ -145,6 +170,7 @@ def update_conversation_title(
     updated = rename_conversation(
         conversation_id,
         workspace_id,
+        current_user.id,
         title
     )
 
@@ -168,12 +194,17 @@ def update_conversation_title(
 @router.delete(
     "/api/workspaces/{workspace_id}/conversations/{conversation_id}"
 )
-def remove_conversation(workspace_id: int, conversation_id: str):
+def remove_conversation(
+    workspace_id: int,
+    conversation_id: str,
+    current_user: User = Depends(get_current_user)
+):
     validate_workspace(workspace_id)
 
     deleted = delete_conversation(
         conversation_id,
-        workspace_id
+        workspace_id,
+        current_user.id
     )
 
     if not deleted:
@@ -193,17 +224,22 @@ def remove_conversation(workspace_id: int, conversation_id: str):
 # ==========================================
 
 @router.post("/api/workspaces/{workspace_id}/chat")
-def chat_with_documents(workspace_id: int, request: ChatRequest):
+def chat_with_documents(
+    workspace_id: int,
+    request: ChatRequest,
+    current_user: User = Depends(get_current_user)
+):
     validate_workspace(workspace_id)
 
     try:
         conversation_id = request.conversation_id
 
-        # Reuse an existing conversation if supplied.
+        # Verify conversation ownership.
         if conversation_id:
             existing = get_conversation(
                 conversation_id,
-                workspace_id
+                workspace_id,
+                current_user.id
             )
 
             if existing is None:
@@ -212,7 +248,7 @@ def chat_with_documents(workspace_id: int, request: ChatRequest):
                     detail="Conversation not found."
                 )
 
-        # Generate answer using the existing RAG + Gemini service.
+        # Generate answer using existing RAG + Gemini service.
         result = question_answering_service.answer_question(
             question=request.question,
             workspace_id=workspace_id,
@@ -227,19 +263,22 @@ def chat_with_documents(workspace_id: int, request: ChatRequest):
 
             conversation_id = create_conversation(
                 workspace_id,
+                current_user.id,
                 title
             )
 
-        # Save the user question.
+        # Save user question.
         save_message(
             conversation_id,
+            current_user.id,
             "user",
             request.question
         )
 
-        # Save the AI answer and its sources.
+        # Save AI answer and sources.
         save_message(
             conversation_id,
+            current_user.id,
             "assistant",
             result["answer"],
             sources
